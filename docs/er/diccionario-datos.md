@@ -358,6 +358,6 @@ salon            1 - N   mantenimiento
 
 ## Vinculos Relacionados
 
-- [Modelo de Datos](modelo-datos.md)
+- [Datos Iniciales](datos-iniciales.md)
 - [Consultas SQL](../consultas-sql.md)
 - [README principal](../../README.md)

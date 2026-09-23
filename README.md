@@ -24,9 +24,6 @@
 10. [Uso](#uso)
 11. [Documentacion](#documentacion)
 12. [Roadmap](#roadmap)
-13. [Contribucion](#contribucion)
-14. [Licencia](#licencia)
-15. [Contacto](#contacto)
 
 ---
 
@@ -132,10 +129,9 @@ RoyalStaySystem/
 │   └── compartido/        # Utilidades compartidas
 ├── config/                # Configuracion de la base de datos
 ├── database/
-│   ├── scripts/           # Scripts SQL del esquema
-│   ├── migrations/        # Migraciones de estructura
+│   ├── scripts/           # Script SQL del esquema
 │   ├── seeds/             # Datos semilla de prueba
-│   └── backups/           # Respaldos de datos
+│   └── consultas/         # Consultas SQL del sistema
 ├── middleware/            # Middleware de Express
 ├── routes/                # Rutas globales de la API
 ├── docs/                  # Documentacion del proyecto
@@ -163,7 +159,8 @@ La base de datos es el cimiento del sistema. Esta disenada a partir de un modelo
 - **Motor**: MySQL 8.0+
 - **Tablas**: 21
 - **Esquema**: `database/scripts/database.sql`
-- **Datos de prueba**: `database/seeds/`
+- **Datos de prueba**: `database/seeds/PoblarBD_database.sql`
+- **Consultas**: `database/consultas/ConsultasBD_database.sql`
 
 ### Areas del Modelo
 
@@ -231,7 +228,7 @@ mysql -u <usuario> -p < database/scripts/database.sql
 Ejecutar el script de datos semilla para poblar la base de datos con informacion de ejemplo:
 
 ```bash
-mysql -u <usuario> -p < database/seeds/
+mysql -u <usuario> -p < database/seeds/PoblarBD_database.sql
 ```
 
 ### 6. Iniciar el servidor
@@ -280,28 +277,3 @@ La documentacion completa del proyecto se encuentra en `docs/`, con un indice ge
 - [ ] Implementar el modulo de reportes y estadisticas.
 - [ ] Cubrir los modulos con pruebas unitarias, de integracion y de extremo a extremo.
 - [ ] Publicar la documentacion de la API.
-
----
-
-## Contribucion
-
-1. Crea una rama a partir de `main` para tu aporte.
-2. Realiza los cambios y asegurate de que el codigo siga las convenciones del proyecto.
-3. Ejecuta las pruebas correspondientes antes de enviar los cambios.
-4. Abre un pull request con una descripcion clara de lo que se implementa o corrige.
-
----
-
-## Licencia
-
-Este proyecto se encuentra en desarrollo. La licencia sera definida en una etapa posterior.
-
----
-
-## Contacto
-
-Autor: Jorge M. Castillo
-
-Correo: jorge.martinezc2846@gmail.com
-
-Repositorio: https://github.com/jmartinezsys/RoyalStaySystem

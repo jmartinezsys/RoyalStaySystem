@@ -1,0 +1,22 @@
+---
+name: Feature Request
+about: Sugiere una nueva funcionalidad
+title: '[FEATURE] '
+labels: enhancement
+assignees: ''
+---
+
+## Descripción
+<!-- Describe la funcionalidad que deseas -->
+
+## Problema / Motivación
+<!-- Qué problema resuelve o por qué es necesaria -->
+
+## Solución propuesta
+<!-- Describe tu solución propuesta -->
+
+## Alternativas consideradas
+<!-- Otras soluciones que has pensado -->
+
+## Contexto adicional
+<!-- Capturas, referencias, etc. -->

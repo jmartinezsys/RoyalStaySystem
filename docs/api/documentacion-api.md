@@ -2,7 +2,7 @@
 
 Especificacion de la API REST de RoyalStaySystem, construida sobre Node.js, Express y MySQL, con autenticacion por tokens JWT.
 
-> Estado: la API se encuentra en desarrollo. Esta documentacion define las convenciones y el esquema de endpoints esperado por modulo.
+> Estado: los modulos estan definidos con rutas, controladores y servicios listos (patron CRUD compartido). Los modelos SQL se implementan de forma incremental.
 
 ## Tabla de Contenidos
 
@@ -35,30 +35,12 @@ Especificacion de la API REST de RoyalStaySystem, construida sobre Node.js, Expr
 
 ## Autenticacion
 
-El acceso a los endpoints protegidos requiere un token JWT.
+El acceso a los endpoints protegidos requiere un token JWT validado por el middleware `middleware/auth.js`.
 
-### Obtener token
+### Middleware aplicado
 
-```
-POST /api/auth/login
-```
-
-Cuerpo:
-
-```json
-{
-  "username": "lfernandez_recep",
-  "password": "********"
-}
-```
-
-Respuesta:
-
-```json
-{
-  "token": "eyJhbGciOiJIUzI1NiIs..."
-}
-```
+- `authenticateToken`: valida el token, carga el usuario y sus roles desde la tabla `usuario`.
+- `authorizeRoles(...roles)`: restringe el acceso segun el rol del empleado asociado.
 
 ### Uso del token
 
@@ -67,6 +49,15 @@ Incluir el token en la cabecera de autorizacion:
 ```
 Authorization: Bearer <token>
 ```
+
+Respuestas del middleware:
+
+| Respuesta | Codigo | Motivo |
+|-----------|--------|--------|
+| Token de acceso requerido | 401 | No se envio la cabecera de autorizacion |
+| Usuario no valido | 403 | El usuario no existe en la base de datos |
+| Token invalido o expirado | 403 | Firma JWT incorrecta o token vencido |
+| Acceso denegado | 403 | El rol no esta incluido en `authorizeRoles` |
 
 ### Permisos por rol
 
@@ -114,118 +105,38 @@ Codigo HTTP `500`.
 
 ## Endpoints por Modulo
 
-### Autenticacion y Seguridad
+Todos los modulos se montan bajo `/api` y exponen el CRUD estandar definido por el router compartido (`src/compartido/crud/`):
 
 | Metodo | Ruta | Descripcion |
 |--------|------|-------------|
-| POST | /api/auth/login | Iniciar sesion y obtener token |
-| POST | /api/auth/logout | Cerrar sesion |
-| GET | /api/usuarios | Listar usuarios del sistema |
-| POST | /api/usuarios | Crear usuario |
-| PUT | /api/usuarios/:id | Actualizar usuario |
+| GET | /api/{modulo} | Listar recursos |
+| GET | /api/{modulo}/:id | Consultar un recurso |
+| POST | /api/{modulo} | Crear recurso |
+| PUT | /api/{modulo}/:id | Actualizar recurso |
+| DELETE | /api/{modulo}/:id | Eliminar recurso |
 
-### Clientes
+### Modulos registrados
 
-| Metodo | Ruta | Descripcion |
+El montaje global se define en `routes/index.js`:
+
+| Modulo | Ruta | Descripcion |
 |--------|------|-------------|
-| GET | /api/clientes | Listar clientes |
-| GET | /api/clientes/:id | Consultar un cliente |
-| POST | /api/clientes | Crear cliente |
-| PUT | /api/clientes/:id | Actualizar cliente |
-| DELETE | /api/clientes/:id | Eliminar cliente |
+| clientes | /api/clientes | Gestion de clientes |
+| personal | /api/personal | Gestion de empleados |
+| seguridad | /api/seguridad | Usuarios, roles y autenticacion |
+| habitaciones | /api/habitaciones | Gestion de habitaciones |
+| salones | /api/salones | Gestion de salones y eventos |
+| reservas | /api/reservas | Reservas de alojamiento |
+| servicios | /api/servicios | Servicios ofrecidos |
+| inventario | /api/inventario | Productos en bodega |
+| mantenimiento | /api/mantenimiento | Solicitudes de mantenimiento |
+| facturacion | /api/facturacion | Facturas y cobros |
+| reportes | /api/reportes | Consultas y reportes operativos |
+| auditoria | /api/auditoria | Registro de auditoria |
+| configuracion | /api/configuracion | Parametros del sistema |
+| compartido | /api/compartido | Recursos compartidos |
 
-### Habitaciones
-
-| Metodo | Ruta | Descripcion |
-|--------|------|-------------|
-| GET | /api/habitaciones | Listar habitaciones |
-| GET | /api/habitaciones/disponibles | Habitaciones disponibles |
-| POST | /api/habitaciones | Registrar habitacion |
-| PUT | /api/habitaciones/:id | Actualizar habitacion |
-| PATCH | /api/habitaciones/:id/estado | Cambiar estado de habitacion |
-
-### Salones
-
-| Metodo | Ruta | Descripcion |
-|--------|------|-------------|
-| GET | /api/salones | Listar salones |
-| GET | /api/salones/disponibles | Salones disponibles |
-| POST | /api/salones | Registrar salon |
-| PUT | /api/salones/:id | Actualizar salon |
-
-### Reservas
-
-| Metodo | Ruta | Descripcion |
-|--------|------|-------------|
-| GET | /api/reservas | Listar reservas |
-| GET | /api/reservas/:id | Consultar una reserva |
-| POST | /api/reservas | Crear reserva |
-| PUT | /api/reservas/:id | Actualizar reserva |
-| PATCH | /api/reservas/:id/estado | Cambiar estado de reserva |
-| POST | /api/reservas/:id/habitaciones | Asignar habitaciones |
-| POST | /api/reservas/:id/salones | Asignar salones |
-
-### Estadias (Check-in / Check-out)
-
-| Metodo | Ruta | Descripcion |
-|--------|------|-------------|
-| GET | /api/estadias | Listar estadias |
-| GET | /api/estadias/activas | Estadias activas |
-| POST | /api/estadias/checkin | Realizar check-in |
-| PATCH | /api/estadias/:id/checkout | Realizar check-out |
-
-### Facturacion
-
-| Metodo | Ruta | Descripcion |
-|--------|------|-------------|
-| GET | /api/facturas | Listar facturas |
-| GET | /api/facturas/:id | Consultar una factura |
-| POST | /api/facturas | Generar factura |
-| GET | /api/facturas/:id/detalles | Detalle de una factura |
-
-### Servicios y Consumos
-
-| Metodo | Ruta | Descripcion |
-|--------|------|-------------|
-| GET | /api/servicios | Listar servicios |
-| POST | /api/servicios | Registrar servicio |
-| POST | /api/consumos | Registrar consumo de servicio o producto |
-
-### Inventario
-
-| Metodo | Ruta | Descripcion |
-|--------|------|-------------|
-| GET | /api/inventario | Listar productos |
-| GET | /api/inventario/bajo-stock | Productos con stock bajo |
-| POST | /api/inventario | Registrar producto |
-| PUT | /api/inventario/:id | Actualizar producto |
-| POST | /api/movimientos | Registrar movimiento de entrada o salida |
-
-### Mantenimiento
-
-| Metodo | Ruta | Descripcion |
-|--------|------|-------------|
-| GET | /api/mantenimientos | Listar solicitudes |
-| GET | /api/mantenimientos/pendientes | Solicitudes pendientes |
-| POST | /api/mantenimientos | Crear solicitud |
-| PATCH | /api/mantenimientos/:id | Actualizar estado o fecha de solucion |
-
-### Personal
-
-| Metodo | Ruta | Descripcion |
-|--------|------|-------------|
-| GET | /api/empleados | Listar empleados |
-| POST | /api/empleados | Registrar empleado |
-| PUT | /api/empleados/:id | Actualizar empleado |
-
-### Reportes
-
-| Metodo | Ruta | Descripcion |
-|--------|------|-------------|
-| GET | /api/reportes/facturacion | Resumen de facturacion por metodo de pago |
-| GET | /api/reportes/ocupacion | Ocupacion por tipo de habitacion |
-| GET | /api/reportes/nomina | Gasto de nomina por cargo |
-| GET | /api/reportes/inventario | Valorizacion de bodega |
+> La ruta base `GET /api` responde `404`; solo responden los modulos registrados (verificado en `tests/api.test.js`).
 
 ---
 
@@ -271,19 +182,9 @@ Content-Type: application/json
 }
 ```
 
-### Iniciar sesion
+### Autenticacion (pendiente de implementar)
 
-```
-POST /api/auth/login
-Content-Type: application/json
-```
-
-```json
-{
-  "username": "amendoza_admin",
-  "password": "********"
-}
-```
+> El endpoint `/api/auth/login` se implementara en el modulo `seguridad`. Mientras tanto, el middleware `authenticateToken` ya esta disponible y el token se genera firmando el `id_usuario` con `JWT_SECRET` (ver `.env.example`).
 
 ---
 

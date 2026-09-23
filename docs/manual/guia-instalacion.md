@@ -11,6 +11,7 @@ Pasos para instalar y ejecutar RoyalStaySystem en un entorno de desarrollo.
 - [4. Crear la Base de Datos](#4-crear-la-base-de-datos)
 - [5. Cargar Datos de Prueba](#5-cargar-datos-de-prueba)
 - [6. Iniciar el Servidor](#6-iniciar-el-servidor)
+- [7. Instalacion con Docker](#7-instalacion-con-docker)
 - [Solucion de Problemas](#solucion-de-problemas)
 
 ---
@@ -84,10 +85,12 @@ El sistema solicitara la contrasena del usuario de MySQL. Al finalizar se crea l
 Poblar la base de datos con informacion de ejemplo:
 
 ```bash
-mysql -u <usuario> -p < database/seeds/
+mysql -u <usuario> -p < database/seeds/PoblarBD_database.sql
 ```
 
 Los datos semilla incluyen clientes de distintas nacionalidades, empleados con cargos, 15 habitaciones, 12 salones, 20 reservas, consumos, movimientos de inventario y 4 facturas, entre otros.
+
+> El catalogo completo de las 20 consultas del sistema esta disponible en `database/consultas/ConsultasBD_database.sql`.
 
 ---
 
@@ -106,6 +109,41 @@ npm start
 ```
 
 El servidor queda disponible en la URL y puerto configurados (por defecto `http://localhost:3000`).
+
+### Scripts disponibles
+
+| Script | Descripcion |
+|--------|-------------|
+| `npm start` | Inicia el servidor en produccion |
+| `npm run dev` | Inicia en desarrollo con recarga automatica (nodemon) |
+| `npm test` | Ejecuta los tests con Jest en modo verbose |
+| `npm run test:coverage` | Ejecuta tests y genera reporte de cobertura |
+| `npm run lint` | Valida calidad de codigo con ESLint |
+| `npm run format` | Aplica Prettier sobre el codigo |
+| `npm run ci` | Pipeline local: lint + tests + cobertura |
+
+---
+
+## 7. Instalacion con Docker
+
+Levantar el stack completo (aplicacion + MySQL 8.0) con Docker Compose:
+
+```bash
+docker-compose up --build
+```
+
+El archivo `docker-compose.yml` define dos servicios:
+
+| Servicio | Descripcion |
+|----------|-------------|
+| `app` | Aplicacion Node.js con recarga automatica (`npm run dev`) |
+| `db` | MySQL 8.0 con la base `bd_hotel_system_pms` creada automaticamente |
+
+- La aplicacion se expone en `http://localhost:3000`.
+- El contenedor `db` ejecuta los seeds del directorio `database/seeds/` al iniciarse por primera vez.
+- El volumen `mysql_data` persiste los datos entre reinicios.
+
+> `docker-compose.ci.yml` se usa en el pipeline de CI/CD (ver `convenciones.md`).
 
 ---
 

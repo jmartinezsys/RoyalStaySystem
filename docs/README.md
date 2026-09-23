@@ -13,14 +13,14 @@ docs/
 ├── api/
 │   └── documentacion-api.md      # Endpoints, autenticacion y ejemplos de la API
 ├── er/
-│   ├── modelo-datos.md           # Modelo entidad-relacion y areas del esquema
-│   └── diccionario-datos.md      # Detalle de las 21 tablas y sus campos
+│   ├── diccionario-datos.md      # Detalle de las 21 tablas y sus campos
+│   └── datos-iniciales.md        # Catalogos y datos de prueba del sistema
 ├── manual/
 │   ├── guia-instalacion.md       # Instalacion del entorno y la base de datos
 │   └── manual-usuario.md         # Flujos de uso por rol
-└── planificacion/
-    ├── alcance.md                # Alcance, objetivos y usuarios del sistema
-    └── roadmap.md                # Hoja de ruta del proyecto
+├── planificacion/
+│   ├── alcance.md                # Alcance, objetivos y usuarios del sistema
+│   └── convenciones.md           # Estandares tecnicos y de codigo
 ```
 
 ---
@@ -32,8 +32,9 @@ docs/
 | Documento | Descripcion |
 |-----------|-------------|
 | [Diccionario de Datos](er/diccionario-datos.md) | Descripcion detallada de las 21 tablas, sus campos, tipos, restricciones y relaciones |
-| [Modelo de Datos](er/modelo-datos.md) | Modelo entidad-relacion, areas del esquema y elementos del modelo |
+| [Datos Iniciales](er/datos-iniciales.md) | Catalogos de referencia y datos de prueba cargados en la base de datos |
 | [Consultas SQL](consultas-sql.md) | Catalogo de las 20 consultas del sistema organizadas por categoria |
+| [Scripts SQL](../database/) | Esquema (`scripts/database.sql`), datos semilla (`seeds/PoblarBD_database.sql`) y consultas (`consultas/ConsultasBD_database.sql`) |
 
 ### Manuales
 
@@ -53,7 +54,7 @@ docs/
 | Documento | Descripcion |
 |-----------|-------------|
 | [Alcance del Proyecto](planificacion/alcance.md) | Contexto, alcance, objetivos y usuarios del sistema |
-| [Hoja de Ruta](planificacion/roadmap.md) | Fases de desarrollo, estado actual y trabajo pendiente |
+| [Convenciones](planificacion/convenciones.md) | Estandares tecnicos, nomenclatura, patron de codigo y API |
 
 ---
 
@@ -68,5 +69,6 @@ docs/
 ## Vinculos Relacionados
 
 - [README principal](../README.md): descripcion general del proyecto.
-- [Esquema SQL](../database/scripts/): scripts de creacion de la base de datos.
-- [Datos semilla](../database/seeds/): datos de prueba del sistema.
+- [Esquema SQL](../database/scripts/database.sql): creacion de la base de datos (21 tablas y triggers).
+- [Datos semilla](../database/seeds/PoblarBD_database.sql): datos de prueba del sistema.
+- [Consultas SQL](../database/consultas/ConsultasBD_database.sql): las 20 consultas del catalogo en un solo script.

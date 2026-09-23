@@ -2,7 +2,7 @@
 
 Catalogo de las 20 consultas SQL definidas para el sistema sobre la base de datos `bd_hotel_system_pms`, organizadas por categoria de complejidad.
 
-> Los scripts fuente se encuentran en `database/scripts/`.
+> Los scripts fuente se encuentran en `database/consultas/ConsultasBD_database.sql`.
 
 ## Tabla de Contenidos
 
@@ -336,5 +336,5 @@ having count(emp.id_empleado) = (
 ## Vinculos Relacionados
 
 - [Diccionario de Datos](er/diccionario-datos.md)
-- [Modelo de Datos](er/modelo-datos.md)
+- [Datos Iniciales](er/datos-iniciales.md)
 - [README principal](README.md)

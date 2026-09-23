@@ -1,0 +1,29 @@
+---
+name: Bug Report
+about: Crea un reporte de bug
+title: '[BUG] '
+labels: bug
+assignees: ''
+---
+
+## Descripción
+<!-- Describe el bug claramente -->
+
+## Pasos para reproducir
+1. Ve a '...'
+2. Haz clic en '....'
+3. Observa el error
+
+## Comportamiento esperado
+<!-- Qué esperabas que pasara -->
+
+## Comportamiento actual
+<!-- Qué está pasando -->
+
+## Entorno
+- OS: [ej. Windows, Linux]
+- Node.js: [version]
+- MySQL: [version]
+
+## Información adicional
+<!-- Capturas de pantalla, logs, etc. -->

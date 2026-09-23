@@ -126,6 +126,5 @@ Desarrollar un sistema de gestion hotelera que automatice y organice los proceso
 
 ## Vinculos Relacionados
 
-- [Hoja de Ruta](roadmap.md)
 - [README principal](../../README.md)
 - [Manual de Usuario](../manual/manual-usuario.md)
