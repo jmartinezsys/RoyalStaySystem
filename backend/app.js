@@ -16,6 +16,19 @@ app.use(morgan(process.env.LOG_LEVEL || 'dev'));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+app.get('/', (req, res) => {
+  res.json({
+    success: true,
+    data: {
+      nombre: 'RoyalStaySystem',
+      descripcion: 'Sistema de gestion hotelera (PMS)',
+      version: '1.0.0',
+      estado: 'en linea',
+      api: '/api',
+    },
+  });
+});
+
 app.use('/api', routes);
 
 app.use(notFound);

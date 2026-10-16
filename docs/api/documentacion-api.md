@@ -35,7 +35,7 @@ Especificacion de la API REST de RoyalStaySystem, construida sobre Node.js, Expr
 
 ## Autenticacion
 
-El acceso a los endpoints protegidos requiere un token JWT validado por el middleware `middleware/auth.js`.
+El acceso a los endpoints protegidos requiere un token JWT validado por el middleware `backend/middleware/auth.js`.
 
 ### Middleware aplicado
 
@@ -105,7 +105,7 @@ Codigo HTTP `500`.
 
 ## Endpoints por Modulo
 
-Todos los modulos se montan bajo `/api` y exponen el CRUD estandar definido por el router compartido (`src/compartido/crud/`):
+Todos los modulos se montan bajo `/api` y exponen el CRUD estandar definido por el router compartido (`backend/src/compartido/crud/`):
 
 | Metodo | Ruta | Descripcion |
 |--------|------|-------------|
@@ -117,7 +117,7 @@ Todos los modulos se montan bajo `/api` y exponen el CRUD estandar definido por 
 
 ### Modulos registrados
 
-El montaje global se define en `routes/index.js`:
+El montaje global se define en `backend/routes/index.js`:
 
 | Modulo | Ruta | Descripcion |
 |--------|------|-------------|
@@ -136,7 +136,7 @@ El montaje global se define en `routes/index.js`:
 | configuracion | /api/configuracion | Parametros del sistema |
 | compartido | /api/compartido | Recursos compartidos |
 
-> La ruta base `GET /api` responde `404`; solo responden los modulos registrados (verificado en `tests/api.test.js`).
+> La ruta base `GET /api` responde `404`; solo responden los modulos registrados (verificado en `backend/tests/e2e/api.test.js`). La raiz `GET /` expone el estado del servicio.
 
 ---
 

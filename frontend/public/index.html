@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RoyalStaySystem - Panel de gestion hotelera</title>
+  <link rel="stylesheet" href="../src/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>RoyalStaySystem</h1>
+    <p>Sistema de gestion hotelera (PMS)</p>
+    <span id="api-status" class="badge badge-wait">Verificando API...</span>
+  </header>
+
+  <main class="container">
+    <section>
+      <h2>Modulos del sistema</h2>
+      <p>Cada tarjeta consume el endpoint correspondiente de la API (<code>/api/{modulo}</code>).</p>
+      <div id="modules" class="grid"></div>
+    </section>
+
+    <section>
+      <h2>Estado del servicio</h2>
+      <pre id="health-output">Consultando http://localhost:3000/ ...</pre>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <small>RoyalStaySystem &middot; Frontend estatico de demostracion &middot; Sin framework: HTML + CSS + JS</small>
+  </footer>
+
+  <script src="../src/js/api.js"></script>
+  <script src="../src/js/app.js"></script>
+</body>
+</html>

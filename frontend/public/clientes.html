@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Clientes - RoyalStaySystem</title>
+  <link rel="stylesheet" href="../src/css/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Clientes</h1>
+    <p><a href="./index.html">&larr; Volver al panel</a></p>
+    <span id="api-status" class="badge badge-wait">Verificando API...</span>
+  </header>
+
+  <main class="container">
+    <section>
+      <h2>Registrar cliente (demo)</h2>
+      <form id="cliente-form" class="form">
+        <label>Nombres <input name="nombres_c" required /></label>
+        <label>Apellidos <input name="apellidos_c" required /></label>
+        <label>Tipo documento (id) <input name="id_tipo_documento" type="number" value="1" required /></label>
+        <label>Numero documento <input name="numero_documento" required /></label>
+        <label>Direccion <input name="direccion_c" required /></label>
+        <button type="submit">Guardar (POST /api/clientes)</button>
+      </form>
+      <p class="hint">En esta fase los modelos devuelven datos de ejemplo; al implementar el acceso a datos se persistira en MySQL.</p>
+    </section>
+
+    <section>
+      <h2>Listado (GET /api/clientes)</h2>
+      <button id="reload">Recargar</button>
+      <pre id="clientes-output">Cargando...</pre>
+    </section>
+  </main>
+
+  <script src="../src/js/api.js"></script>
+  <script src="../src/js/clientes.js"></script>
+</body>
+</html>

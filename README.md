@@ -33,11 +33,14 @@ RoyalStaySystem es un sistema de gestion hotelera que integra la operacion compl
 
 El proyecto se concibe como un sistema completo que parte de un modelo de datos solido y normalizado (21 tablas relacionales) sobre el cual se construye una API REST con Node.js y Express. Cada modulo del esquema de base de datos se corresponde con un area operativa real del hotel, lo que garantiza que la informacion fluya de forma consistente entre todas las areas.
 
-El desarrollo se organiza en tres frentes:
+El desarrollo se organiza en cuatro frentes:
 
 - **API REST**: Backend con Node.js y Express que expone la logica de negocio de los 14 modulos.
+- **Frontend**: Interfaz web estatica (HTML + CSS + JS) que consume la API; sin framework por ahora.
 - **Base de datos**: Modelo relacional normalizado en MySQL que soporta todos los procesos.
 - **Documentacion**: Manuales, diccionario de datos, modelo entidad-relacion y especificaciones tecnicas.
+
+La justificacion de esta separacion esta en [docs/arquitectura/backend-frontend.md](docs/arquitectura/backend-frontend.md).
 
 ---
 
@@ -97,6 +100,7 @@ El desarrollo se organiza en tres frentes:
 |------|------------|
 | Backend | Node.js |
 | Framework | Express |
+| Frontend | HTML + CSS + JavaScript (sin framework por ahora) |
 | Base de datos | MySQL 8.0+ |
 | Autenticacion | JWT (JSON Web Tokens) |
 | Modelado de datos | Diagrama entidad-relacion y normalizacion |
@@ -108,44 +112,51 @@ El desarrollo se organiza en tres frentes:
 
 ```
 RoyalStaySystem/
-├── src/
-│   ├── clientes/          # Gestion de clientes
-│   │   ├── routes/        # Definicion de rutas API
-│   │   ├── controllers/   # Controladores
-│   │   ├── models/        # Modelos de datos
-│   │   └── services/      # Logica de negocio
-│   ├── personal/          # Empleados, cargos y usuarios
-│   ├── seguridad/         # Autenticacion y autorizacion
-│   ├── habitaciones/      # Habitaciones del hotel
-│   ├── salones/           # Salones para eventos y conferencias
-│   ├── reservas/          # Reservas, check-in y check-out
-│   ├── servicios/         # Servicios hoteleros y consumos
-│   ├── inventario/        # Inventario de productos y movimientos
-│   ├── mantenimiento/     # Mantenimiento de instalaciones
-│   ├── facturacion/       # Facturacion y pagos
-│   ├── reportes/          # Generacion de reportes
-│   ├── auditoria/         # Registro de auditoria
-│   ├── configuracion/     # Configuracion del sistema
-│   └── compartido/        # Utilidades compartidas
-├── config/                # Configuracion de la base de datos
-├── database/
+├── backend/               # API REST (Node.js + Express + MySQL)
+│   ├── src/
+│   │   ├── clientes/      # Gestion de clientes
+│   │   │   ├── routes/    # Definicion de rutas API
+│   │   │   ├── controllers/ # Controladores
+│   │   │   ├── models/    # Modelos de datos
+│   │   │   └── services/  # Logica de negocio
+│   │   ├── personal/      # Empleados, cargos y usuarios
+│   │   ├── seguridad/     # Autenticacion y autorizacion
+│   │   ├── habitaciones/  # Habitaciones del hotel
+│   │   ├── salones/       # Salones para eventos y conferencias
+│   │   ├── reservas/      # Reservas, check-in y check-out
+│   │   ├── servicios/     # Servicios hoteleros y consumos
+│   │   ├── inventario/    # Inventario de productos y movimientos
+│   │   ├── mantenimiento/ # Mantenimiento de instalaciones
+│   │   ├── facturacion/   # Facturacion y pagos
+│   │   ├── reportes/      # Generacion de reportes
+│   │   ├── auditoria/     # Registro de auditoria
+│   │   ├── configuracion/ # Configuracion del sistema
+│   │   └── compartido/    # Fabrica CRUD reutilizable entre modulos
+│   ├── config/            # Configuracion de la base de datos
+│   ├── middleware/        # Middleware de Express (auth, errores)
+│   ├── routes/            # Rutas globales de la API
+│   ├── scripts/           # Runners db-migrate y db-seed
+│   ├── tests/             # unit, integration y e2e (81 pruebas)
+│   ├── server.js          # Punto de entrada del servidor
+│   ├── app.js             # Configuracion de la aplicacion Express
+│   ├── package.json
+│   └── README.md
+├── frontend/              # Interfaz web estatica (HTML + CSS + JS)
+│   ├── public/            # Paginas (index, clientes)
+│   ├── src/js/            # Cliente API y logica de pantallas
+│   └── src/css/           # Estilos
+├── database/              # Modelo compartido (fuera de ambas apps)
 │   ├── scripts/           # Script SQL del esquema
 │   ├── seeds/             # Datos semilla de prueba
 │   └── consultas/         # Consultas SQL del sistema
-├── middleware/            # Middleware de Express
-├── routes/                # Rutas globales de la API
 ├── docs/                  # Documentacion del proyecto
 │   ├── api/               # Documentacion de la API
+│   ├── arquitectura/      # Justificacion backend/frontend
 │   ├── er/                # Modelo entidad-relacion y diccionario
 │   ├── manual/            # Manual de instalacion y de usuario
-│   └── planificacion/     # Alcance y hoja de ruta
-├── tests/
-│   ├── unit/              # Pruebas unitarias
-│   ├── integration/       # Pruebas de integracion
-│   └── e2e/               # Pruebas de extremo a extremo
-├── package.json
-├── server.js              # Punto de entrada del servidor
-├── app.js                 # Configuracion de la aplicacion Express
+│   └── planificacion/     # Alcance, convenciones y hoja de ruta
+├── .github/workflows/     # Pipeline CI/CD
+├── docker-compose.yml     # Stack app + MySQL 8.0
 └── README.md
 ```
 
@@ -201,15 +212,16 @@ git clone https://github.com/jmartinezsys/RoyalStaySystem.git
 cd RoyalStaySystem
 ```
 
-### 2. Instalar dependencias
+### 2. Instalar dependencias del backend
 
 ```bash
+cd backend
 npm install
 ```
 
 ### 3. Configurar las variables de entorno
 
-Copiar el archivo `.env.example` a `.env` y completar los valores de conexion a la base de datos:
+Copiar el archivo `.env.example` a `.env` dentro de `backend/` y completar los valores de conexion a la base de datos:
 
 ```bash
 cp .env.example .env
@@ -231,11 +243,13 @@ Ejecutar el script de datos semilla para poblar la base de datos con informacion
 mysql -u <usuario> -p < database/seeds/PoblarBD_database.sql
 ```
 
-### 6. Iniciar el servidor
+### 6. Iniciar el servidor (desde `backend/`)
 
 ```bash
 npm run dev
 ```
+
+El frontend no requiere instalacion: con el backend en marcha, abrir `frontend/public/index.html` en el navegador (ver [frontend/README.md](frontend/README.md)).
 
 Para una guia detallada de instalacion consultar la [Guia de Instalacion](docs/manual/guia-instalacion.md).
 

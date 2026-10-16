@@ -1,9 +1,7 @@
-version: '3.8'
-
 services:
   app:
     build:
-      context: .
+      context: ./backend
       dockerfile: Dockerfile
     ports:
       - "3000:3000"
@@ -24,9 +22,8 @@ services:
   db:
     image: mysql:8.0
     environment:
-      MYSQL_ROOT_PASSWORD: ""
+      MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
       MYSQL_DATABASE: bd_hotel_system_pms
-      MYSQL_USER: root
     volumes:
       - mysql_test_data:/var/lib/mysql
     healthcheck:

@@ -38,17 +38,20 @@ cd RoyalStaySystem
 
 ## 2. Instalar Dependencias
 
+Las dependencias viven en `backend/` (cada aplicacion gestiona las suyas):
+
 ```bash
+cd backend
 npm install
 ```
 
-Este comando instala todas las dependencias declaradas en `package.json`.
+Este comando instala todas las dependencias declaradas en `backend/package.json`. El frontend no requiere instalacion (HTML + CSS + JS plano).
 
 ---
 
 ## 3. Configurar Variables de Entorno
 
-Crear el archivo de configuracion a partir de la plantilla:
+Dentro de `backend/`, crear el archivo de configuracion a partir de la plantilla:
 
 ```bash
 cp .env.example .env
@@ -96,7 +99,7 @@ Los datos semilla incluyen clientes de distintas nacionalidades, empleados con c
 
 ## 6. Iniciar el Servidor
 
-Modo de desarrollo (con recarga automatica):
+Desde `backend/`. Modo de desarrollo (con recarga automatica):
 
 ```bash
 npm run dev
@@ -108,7 +111,14 @@ Modo de produccion:
 npm start
 ```
 
-El servidor queda disponible en la URL y puerto configurados (por defecto `http://localhost:3000`).
+El servidor queda disponible en la URL y puerto configurados (por defecto `http://localhost:3000`). Con el backend en marcha, el frontend se usa abriendo `frontend/public/index.html` en el navegador.
+
+Alternativa a los pasos 4 y 5 (sin cliente `mysql`): los runners Node ejecutan los mismos scripts SQL del paso 4 y 5:
+
+```bash
+npm run db:migrate   # esquema (agregar -- --fresh para reconstruir)
+npm run db:seed       # datos de prueba
+```
 
 ### Scripts disponibles
 

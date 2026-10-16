@@ -14,7 +14,7 @@ const pool = mysql.createPool({
   queueLimit: 0,
   multipleStatements: true,
   charset: 'utf8mb4',
-  timezone: 'America/Bogota',
+  timezone: '-05:00', // America/Bogota (UTC-5 sin horario de verano)
 });
 
 async function connectDB() {

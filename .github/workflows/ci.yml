@@ -14,6 +14,10 @@ env:
   DB_NAME: bd_hotel_system_pms
   JWT_SECRET: test-secret-key-for-ci
 
+defaults:
+  run:
+    working-directory: backend
+
 jobs:
   lint:
     name: Linting & Code Style
@@ -27,12 +31,13 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
       - name: Run ESLint
-        run: npm run lint || npx eslint . --ext .js
+        run: npm run lint
 
       - name: Check formatting
         run: npx prettier --check .
@@ -45,9 +50,8 @@ jobs:
       mysql:
         image: mysql:8.0
         env:
-          MYSQL_ROOT_PASSWORD: ''
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
           MYSQL_DATABASE: bd_hotel_system_pms
-          MYSQL_USER: root
         options: >-
           --health-cmd="mysqladmin ping --silent"
           --health-interval=10s
@@ -64,28 +68,13 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
 
-      - name: Wait for MySQL
-        run: |
-          for i in $(seq 1 30); do
-            if mysqladmin ping -h 127.0.0.1 --silent 2>/dev/null; then
-              echo "MySQL is ready"
-              break
-            fi
-            echo "Waiting for MySQL..."
-            sleep 2
-          done
-
-      - name: Run database seeds
-        run: |
-          mysql -h 127.0.0.1 -u root -e "CREATE DATABASE IF NOT EXISTS bd_hotel_system_pms;" || true
-          echo "Database ready for tests"
-
       - name: Run Unit Tests
-        run: npm test -- --testPathPattern=unit --coverage
+        run: npm run test:unit -- --coverage
         env:
           DB_HOST: 127.0.0.1
           DB_PORT: 3306
@@ -96,7 +85,7 @@ jobs:
           NODE_ENV: test
 
       - name: Run Integration Tests
-        run: npm test -- --testPathPattern=integration
+        run: npm run test:integration
         env:
           DB_HOST: 127.0.0.1
           DB_PORT: 3306
@@ -111,7 +100,7 @@ jobs:
         if: always()
         with:
           name: coverage-report
-          path: coverage/
+          path: backend/coverage/
 
   e2e:
     name: End-to-End Tests
@@ -121,7 +110,7 @@ jobs:
       mysql:
         image: mysql:8.0
         env:
-          MYSQL_ROOT_PASSWORD: ''
+          MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
           MYSQL_DATABASE: bd_hotel_system_pms
         ports:
           - 3306:3306
@@ -134,6 +123,7 @@ jobs:
         with:
           node-version: '24'
           cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -141,7 +131,7 @@ jobs:
       - name: Start server
         run: |
           npm run dev &
-          sleep 5
+          sleep 10
         env:
           DB_HOST: 127.0.0.1
           DB_PORT: 3306
@@ -153,7 +143,7 @@ jobs:
           PORT: 3000
 
       - name: Run E2E Tests
-        run: npm test -- --testPathPattern=e2e
+        run: npm run test:e2e
         env:
           DB_HOST: 127.0.0.1
           DB_PORT: 3306
@@ -176,6 +166,7 @@ jobs:
         with:
           node-version: '24'
           cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
 
       - name: Run npm audit
         run: npm audit --audit-level=moderate
@@ -199,17 +190,21 @@ jobs:
         with:
           node-version: '24'
           cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
 
       - name: Install dependencies
         run: npm ci --production
 
       - name: Verify build
-        run: node -e "require('./app'); console.log('Build validated successfully')"
+        run: npm run build
 
       - name: Create deployment artifact
         run: |
           mkdir -p dist
-          cp -r src config database routes middleware package.json .env.example dist/
+          cp -r backend dist/backend
+          rm -rf dist/backend/node_modules dist/backend/coverage
+          cp -r database dist/database
+          cp backend/.env.example dist/backend/.env.example
           echo "Build artifact ready"
 
   notify:

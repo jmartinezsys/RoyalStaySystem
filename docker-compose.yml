@@ -1,8 +1,6 @@
-version: '3.8'
-
 services:
   app:
-    build: .
+    build: ./backend
     ports:
       - "3000:3000"
     environment:
@@ -18,7 +16,7 @@ services:
       db:
         condition: service_healthy
     volumes:
-      - .:/app
+      - ./backend:/app
       - /app/node_modules
     command: npm run dev
 
@@ -28,11 +26,10 @@ services:
       - "3306:3306"
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_PASSWORD:-}
+      MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
       MYSQL_DATABASE: bd_hotel_system_pms
-      MYSQL_USER: root
     volumes:
       - mysql_data:/var/lib/mysql
-      - ./database/seeds:/docker-entrypoint-initdb.d
     healthcheck:
       test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
       interval: 10s

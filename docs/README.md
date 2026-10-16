@@ -10,6 +10,10 @@ Indice general de la documentacion tecnica y funcional del sistema de gestion ho
 docs/
 ├── README.md                     # Este indice
 ├── consultas-sql.md              # Catalogo de consultas SQL del sistema
+├── arquitectura/
+│   └── backend-frontend.md       # Justificacion de la separacion backend/frontend
+├── operacion/
+│   └── bitacora.md               # Registro fecha a fecha de ejecuciones y pruebas
 ├── api/
 │   └── documentacion-api.md      # Endpoints, autenticacion y ejemplos de la API
 ├── er/
@@ -42,6 +46,18 @@ docs/
 |-----------|-------------|
 | [Guia de Instalacion](manual/guia-instalacion.md) | Requisitos previos, instalacion del entorno y creacion de la base de datos |
 | [Manual de Usuario](manual/manual-usuario.md) | Flujos de trabajo de cada rol en el sistema |
+
+### Arquitectura
+
+| Documento | Descripcion |
+|-----------|-------------|
+| [Backend / Frontend](arquitectura/backend-frontend.md) | Justificacion de la organizacion en `backend/`, `frontend/` y `database/` |
+
+### Operacion
+
+| Documento | Descripcion |
+|-----------|-------------|
+| [Bitacora de Ejecucion](operacion/bitacora.md) | Registro fecha a fecha de ejecuciones, pruebas y hallazgos |
 
 ### API
 
