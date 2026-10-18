@@ -278,7 +278,9 @@ La documentacion completa del proyecto se encuentra en `docs/`, con un indice ge
 | `docs/api` | Documentacion tecnica de la API y endpoints |
 | `docs/er` | Modelo entidad-relacion y diccionario de datos |
 | `docs/manual` | Guia de instalacion y manual de usuario |
-| `docs/planificacion` | Alcance del proyecto y hoja de ruta |
+| `docs/arquitectura` | Decision y cambios de la separacion backend/frontend |
+| `docs/operacion` | Bitacora de cambios, pruebas y resultados de ejecucion |
+| `docs/planificacion` | Alcance del proyecto y convenciones tecnicas |
 
 ---
 
@@ -290,4 +292,4 @@ La documentacion completa del proyecto se encuentra en `docs/`, con un indice ge
 - [ ] Construir el modulo de autenticacion y control de acceso.
 - [ ] Implementar el modulo de reportes y estadisticas.
 - [ ] Cubrir los modulos con pruebas unitarias, de integracion y de extremo a extremo.
-- [ ] Publicar la documentacion de la API.
+- [x] Publicar la documentacion inicial de la API.

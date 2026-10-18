@@ -91,7 +91,7 @@ Poblar la base de datos con informacion de ejemplo:
 mysql -u <usuario> -p < database/seeds/PoblarBD_database.sql
 ```
 
-Los datos semilla incluyen clientes de distintas nacionalidades, empleados con cargos, 15 habitaciones, 12 salones, 20 reservas, consumos, movimientos de inventario y 4 facturas, entre otros.
+Los datos semilla incluyen clientes de distintas nacionalidades, empleados con cargos, 15 habitaciones, 12 salones, 18 reservas, consumos, movimientos de inventario y 4 facturas, entre otros.
 
 > El catalogo completo de las 20 consultas del sistema esta disponible en `database/consultas/ConsultasBD_database.sql`.
 
@@ -150,10 +150,11 @@ El archivo `docker-compose.yml` define dos servicios:
 | `db` | MySQL 8.0 con la base `bd_hotel_system_pms` creada automaticamente |
 
 - La aplicacion se expone en `http://localhost:3000`.
-- El contenedor `db` ejecuta los seeds del directorio `database/seeds/` al iniciarse por primera vez.
+- El contenedor `db` crea la base `bd_hotel_system_pms`, pero no carga automaticamente el esquema ni los datos semilla.
+- Con la instancia Docker en marcha, ejecutar los pasos 4 y 5 desde el equipo host. Como alternativa, desde `backend/` usar `npm run db:migrate` y `npm run db:seed` contra `localhost:3306`.
 - El volumen `mysql_data` persiste los datos entre reinicios.
 
-> `docker-compose.ci.yml` se usa en el pipeline de CI/CD (ver `convenciones.md`).
+> `docker-compose.ci.yml` se usa en el pipeline de CI/CD (ver [Convenciones](../planificacion/convenciones.md)).
 
 ---
 

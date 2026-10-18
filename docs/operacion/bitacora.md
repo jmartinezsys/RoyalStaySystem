@@ -1,10 +1,41 @@
 # Bitacora de Ejecucion del Sistema
 
-Registro cronologico de las sesiones de ejecucion y pruebas de RoyalStaySystem: que se ejecuto, que ocurrio y por que. Cada entrada lleva su fecha para seguir la evolucion del sistema.
+Registro cronologico de cambios, sesiones de ejecucion y pruebas de RoyalStaySystem: que se modifico o ejecuto, que ocurrio y por que. Cada entrada lleva su fecha para seguir la evolucion del sistema.
 
 ## Tabla de Contenidos
 
+- [2026-10-15 - Reorganizacion del repositorio](#2026-10-15---reorganizacion-del-repositorio)
 - [2026-10-16 - Sesion de verificacion completa](#2026-10-16---sesion-de-verificacion-completa)
+- [2026-10-17 - Actualizacion de la documentacion](#2026-10-17---actualizacion-de-la-documentacion)
+
+---
+
+## 2026-10-15 - Reorganizacion del repositorio
+
+Objetivo: separar la API, la interfaz web y el modelo de datos en bloques independientes sin perder la ejecucion local, las pruebas ni la automatizacion existente.
+
+### Cambios aplicados
+
+| Area | Cambio | Resultado |
+|------|--------|-----------|
+| Backend | El codigo Node.js y Express se concentro en `backend/`, incluyendo `src/`, `config/`, `middleware/`, `routes/`, `tests/`, `app.js` y `server.js`. | La API tiene un punto de instalacion y ejecucion propio. |
+| Modulos API | Se conservaron los 14 modulos y el patron `Routes -> Controller -> Service -> Model -> Database`; `backend/src/compartido/crud/` centraliza el CRUD estandar. | Los recursos siguen disponibles bajo `/api/{modulo}`. |
+| Base de datos | `database/` permanece en la raiz como fuente compartida del esquema, seeds y consultas. Se agregaron `backend/scripts/db-migrate.js`, `db-seed.js` y `sql-runner.js`. | El esquema y los datos semilla se pueden cargar con `npm run db:migrate` y `npm run db:seed` desde `backend/`. |
+| Ejecucion SQL | El runner procesa archivos UTF-8, comentarios al final de linea y directivas `delimiter`. | El trigger `tg_actualizar_stock` y los datos semilla se ejecutan sin fusionar sentencias. |
+| Frontend | Se agrego `frontend/` como interfaz estatica HTML, CSS y JavaScript, con panel principal y demostracion del modulo clientes. | La interfaz consume la API sin requerir framework ni proceso de compilacion. |
+| Calidad | Las pruebas se organizaron en `unit/`, `integration/` y `e2e/`; los scripts de lint, cobertura, build y CI viven en `backend/package.json`. | El backend se valida desde una sola ubicacion. |
+| Entrega | Docker Compose, Dockerfile y los flujos de GitHub Actions se ajustaron para trabajar con `backend/`. | Los contenedores y CI usan las rutas actuales del repositorio. |
+| Documentacion | Se agregaron los README de backend y frontend, la justificacion arquitectonica y esta bitacora. | Cada bloque tiene instrucciones y trazabilidad propias. |
+
+### Ajuste de calidad posterior
+
+La configuracion de ESLint en `backend/.eslintrc.json` conserva las comillas simples como regla general, pero permite `avoidEscape`. Esto evita escapes innecesarios en los literales de `sql-runner.js` que Prettier mantiene con comillas dobles. El cambio afecta solo la validacion de estilo; no modifica el comportamiento de la aplicacion.
+
+### Estado resultante
+
+- `backend/` y `frontend/` se ejecutan de forma independiente; ambos usan `database/` como fuente comun de datos.
+- Los modelos de los modulos siguen siendo stubs mientras se implementa el acceso SQL por dominio.
+- La entrada siguiente registra la verificacion funcional de esta estructura, incluida la ejecucion de pruebas, migracion, seeds y API.
 
 ---
 
@@ -129,6 +160,24 @@ npm run dev                 # http://localhost:3000
 - [ ] Ejecutar `db:migrate` + `db:seed` contra la instancia real `MySQL80` (requiere `DB_PASSWORD` en `backend/.env`).
 - [ ] Implementar los modelos (`backend/src/*/models/`): hoy son stubs, por eso la API responde datos de ejemplo.
 - [ ] Probar el frontend (`frontend/public/index.html`) contra el backend con datos reales.
+
+---
+
+## 2026-10-17 - Actualizacion de la documentacion
+
+Objetivo: dejar trazabilidad clara de la reorganizacion del repositorio y ajustar las guias al comportamiento actual de la configuracion.
+
+### Cambios documentados
+
+- Se incorporo el detalle de los cambios aplicados en la separacion `backend/`, `frontend/` y `database/` dentro de la guia de arquitectura.
+- Se agrego la entrada del 2026-10-15 a esta bitacora para registrar estructura, runners SQL, pruebas, frontend, Docker y CI.
+- Los indices de `docs/` y del README principal ahora enlazan tambien a arquitectura y operacion.
+- La guia Docker aclara que Compose crea la base vacia, pero no ejecuta el esquema ni los seeds automaticamente; estos deben cargarse desde el equipo host.
+- Se corrigio el conteo documentado de reservas semilla a 18, valor confirmado durante la verificacion de base de datos.
+
+### Alcance
+
+Esta actualizacion modifica solo documentacion. No cambia rutas de la API, modelo de datos, configuracion de Docker ni codigo funcional.
 
 ---
 

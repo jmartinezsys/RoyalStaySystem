@@ -13,7 +13,7 @@ docs/
 ├── arquitectura/
 │   └── backend-frontend.md       # Justificacion de la separacion backend/frontend
 ├── operacion/
-│   └── bitacora.md               # Registro fecha a fecha de ejecuciones y pruebas
+│   └── bitacora.md               # Registro de cambios, ejecuciones, pruebas y hallazgos
 ├── api/
 │   └── documentacion-api.md      # Endpoints, autenticacion y ejemplos de la API
 ├── er/
@@ -57,7 +57,7 @@ docs/
 
 | Documento | Descripcion |
 |-----------|-------------|
-| [Bitacora de Ejecucion](operacion/bitacora.md) | Registro fecha a fecha de ejecuciones, pruebas y hallazgos |
+| [Bitacora de Ejecucion](operacion/bitacora.md) | Registro de cambios, ejecuciones, pruebas y hallazgos por fecha |
 
 ### API
 

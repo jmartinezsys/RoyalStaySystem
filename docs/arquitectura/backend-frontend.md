@@ -5,6 +5,7 @@ Justificacion de la organizacion del repositorio en dos aplicaciones independien
 ## Tabla de Contenidos
 
 - [Decision](#decision)
+- [Cambios Aplicados](#cambios-aplicados)
 - [Motivos](#motivos)
 - [Que va en cada parte](#que-va-en-cada-parte)
 - [Por que la base de datos queda fuera](#por-que-la-base-de-datos-queda-fuera)
@@ -25,6 +26,24 @@ RoyalStaySystem/
 ```
 
 Cada bloque tiene su propio README con instrucciones de ejecucion.
+
+---
+
+## Cambios Aplicados
+
+La separacion se llevo a codigo y configuracion, no solo a una convencion de carpetas:
+
+| Area | Cambio aplicado | Resultado |
+|------|-----------------|-----------|
+| Backend | Se concentro la API Express en `backend/` con su propio `package.json`, configuracion, scripts y pruebas. | La instalacion y los comandos de la API se ejecutan desde `backend/`. |
+| Base de datos | Los scripts SQL permanecen en `database/`; `backend/scripts/` incorpora runners para esquema y datos semilla. | La base sigue siendo una fuente compartida, sin duplicar SQL dentro de la API. |
+| Frontend | Se agrego una interfaz estatica en `frontend/` con cliente HTTP y pantallas iniciales. | La capa visual puede evolucionar sin afectar dependencias o despliegue del backend. |
+| Automatizacion | Docker Compose, Dockerfile y GitHub Actions se adaptaron a las rutas de `backend/`. | Los entornos local, de contenedores y CI usan la misma estructura. |
+| Calidad | Las pruebas se separaron en unitarias, integracion y e2e bajo `backend/tests/`. | El contrato HTTP puede validarse sin mezclarlo con los archivos del frontend. |
+
+Los modelos de datos por dominio continuan en implementacion. La estructura y el contrato HTTP ya estan listos, pero la persistencia SQL se incorpora modulo por modulo.
+
+El detalle de ejecuciones, resultados y hallazgos se registra en la [Bitacora de Ejecucion](../operacion/bitacora.md).
 
 ---
 
