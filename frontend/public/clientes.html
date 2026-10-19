@@ -5,6 +5,9 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Clientes - RoyalStaySystem</title>
   <link rel="stylesheet" href="../src/css/styles.css" />
+  <script>
+    window.__API_BASE__ = 'http://localhost:3000/api';
+  </script>
 </head>
 <body>
   <header class="topbar">
@@ -33,6 +36,10 @@
       <pre id="clientes-output">Cargando...</pre>
     </section>
   </main>
+
+  <footer class="footer">
+    <small>RoyalStaySystem &middot; Frontend estatico de demostracion &middot; Sin framework</small>
+  </footer>
 
   <script src="../src/js/api.js"></script>
   <script src="../src/js/clientes.js"></script>

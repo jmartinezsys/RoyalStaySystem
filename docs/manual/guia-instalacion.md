@@ -146,13 +146,13 @@ El archivo `docker-compose.yml` define dos servicios:
 
 | Servicio | Descripcion |
 |----------|-------------|
-| `app` | Aplicacion Node.js con recarga automatica (`npm run dev`) |
+| `app` | Aplicacion Node.js con recarga automatica (`npm run dev`) usando `backend/Dockerfile.dev` |
 | `db` | MySQL 8.0 con la base `bd_hotel_system_pms` creada automaticamente |
 
 - La aplicacion se expone en `http://localhost:3000`.
-- El contenedor `db` crea la base `bd_hotel_system_pms`, pero no carga automaticamente el esquema ni los datos semilla.
-- Con la instancia Docker en marcha, ejecutar los pasos 4 y 5 desde el equipo host. Como alternativa, desde `backend/` usar `npm run db:migrate` y `npm run db:seed` contra `localhost:3306`.
+- **Al iniciar, el contenedor `app` ejecuta automaticamente `npm run db:migrate -- --fresh` y `npm run db:seed`**, poblando la base de datos con el esquema y los datos de prueba.
 - El volumen `mysql_data` persiste los datos entre reinicios.
+- El frontend se sirve desde `frontend/public/` y se accede via `http://localhost:3000` (el backend sirve archivos estaticos) o levantando `npx serve frontend/public` en otro puerto.
 
 > `docker-compose.ci.yml` se usa en el pipeline de CI/CD (ver [Convenciones](../planificacion/convenciones.md)).
 
@@ -166,6 +166,7 @@ El archivo `docker-compose.yml` define dos servicios:
 | Tabla o base de datos no encontrada | No se ejecutaron los scripts SQL | Ejecutar los pasos 4 y 5 |
 | Puerto en uso | Otra aplicacion usando el puerto | Cambiar `PORT` en `.env` |
 | Token invalido o expirado | `JWT_SECRET` cambiado entre reinicios | Mantener un `JWT_SECRET` fijo |
+| `docker-compose up` falla en `npm run dev` | Imagen usa dependencias de produccion | Usar `backend/Dockerfile.dev` (instala todas las deps) |
 
 ---
 

@@ -10,6 +10,7 @@ Estandares tecnicos y de codigo aplicados en el desarrollo de RoyalStaySystem.
 - [Convenciones de Base de Datos](#convenciones-de-base-de-datos)
 - [Convenciones de API](#convenciones-de-api)
 - [Pipeline CI/CD](#pipeline-cicd)
+- [Docker y Despliegue](#docker-y-despliegue)
 - [Estrategia de Ramas](#estrategia-de-ramas)
 
 ---
@@ -94,12 +95,54 @@ La base de datos `bd_hotel_system_pms` esta normalizada con 21 tablas organizada
 El pipeline se ejecuta automaticamente en cada push/PR:
 
 1. **Lint** → Validar calidad de codigo (ESLint + Prettier).
-2. **Test** → Ejecutar tests unitarios, integracion y e2e.
-3. **Security** → Auditoria de dependencias y secretos.
-4. **Build** → Validar build listo para produccion.
+2. **Test** → Ejecutar tests unitarios, integracion y e2e **con BD real** (migracion + seed previos).
+3. **Security** → Auditoria de dependencias (`npm audit`) y secretos (TruffleHog).
+4. **Build** → Validar build listo para produccion (`npm run build`).
 5. **Notify** → Reportar resultados.
 
-Configuracion en `.github/workflows/`.
+Configuracion en `.github/workflows/ci.yml` y `.github/workflows/quality-gate.yml`.
+
+### Detalles por job
+
+| Job | Descripcion | BD | Notas |
+|-----|-------------|----|-------|
+| `lint` | ESLint + Prettier | No | Solo sintaxis |
+| `test` | Unit + Integration | Si (MySQL service) | Migracion + seed antes de tests |
+| `e2e` | End-to-end HTTP | Si (MySQL service) | Levanta servidor real, health-check antes de tests |
+| `security` | npm audit + TruffleHog | No | Escanea `backend/` |
+| `build` | Produccion artifact | No | Solo `main`, copia `backend/` + `database/` |
+
+---
+
+## Docker y Despliegue
+
+### Imagenes
+
+| Dockerfile | Uso | Dependencias |
+|------------|-----|--------------|
+| `backend/Dockerfile` | Produccion | Solo `npm ci --production` |
+| `backend/Dockerfile.dev` | Desarrollo / CI | `npm ci` (todas) + copia `database/` |
+
+### Compose
+
+| Archivo | Proposito | Comando principal |
+|---------|-----------|-------------------|
+| `docker-compose.yml` | Desarrollo local | `db:migrate --fresh && db:seed && dev` |
+| `docker-compose.ci.yml` | Pipeline CI | `db:migrate --fresh && db:seed && ci` |
+
+### Variables de entorno clave
+
+| Variable | Desarrollo | CI | Produccion |
+|----------|------------|-----|------------|
+| `DB_HOST` | `db` (service name) | `db` | Host real |
+| `DB_PASSWORD` | `${DB_PASSWORD:-}` (vacío permitido) | `''` | Secreto real |
+| `JWT_SECRET` | `${JWT_SECRET:-development-secret}` | `test-secret-key-ci` | Secreto real (32+ chars) |
+| `NODE_ENV` | `development` | `test` | `production` |
+
+### Healthchecks
+
+- **MySQL**: `mysqladmin ping` cada 10s, timeout 5s, 10 reintentos.
+- **App**: `wget http://localhost:3000/` cada 30s, timeout 3s, 5 reintentos (start-period 10s).
 
 ---
 

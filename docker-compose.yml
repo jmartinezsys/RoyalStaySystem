@@ -1,6 +1,8 @@
 services:
   app:
-    build: ./backend
+    build:
+      context: .
+      dockerfile: backend/Dockerfile.dev
     ports:
       - "3000:3000"
     environment:
@@ -17,8 +19,12 @@ services:
         condition: service_healthy
     volumes:
       - ./backend:/app
+      - ./database:/database
       - /app/node_modules
-    command: npm run dev
+    command: >
+      sh -c "npm run db:migrate -- --fresh &&
+             npm run db:seed &&
+             npm run dev"
 
   db:
     image: mysql:8.0

@@ -5,12 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>RoyalStaySystem - Panel de gestion hotelera</title>
   <link rel="stylesheet" href="../src/css/styles.css" />
+  <script>
+    window.__API_BASE__ = 'http://localhost:3000/api';
+  </script>
 </head>
 <body>
   <header class="topbar">
     <h1>RoyalStaySystem</h1>
     <p>Sistema de gestion hotelera (PMS)</p>
     <span id="api-status" class="badge badge-wait">Verificando API...</span>
+    <span id="user-info" class="badge badge-wait" style="margin-left: 0.5rem;"></span>
   </header>
 
   <main class="container">

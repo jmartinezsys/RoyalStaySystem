@@ -32,10 +32,16 @@ jobs:
         run: npm ci
 
       - name: Lint
-        run: npx eslint . --ext .js || true
+        run: npx eslint . --ext .js
 
       - name: Test
-        run: npm test || true
+        run: npm test
+
+      - name: Check formatting
+        run: npx prettier --check .
+
+      - name: Verify build
+        run: npm run build
 
       - name: Comment PR with results
         uses: actions/github-script@v7
@@ -45,5 +51,5 @@ jobs:
               issue_number: context.issue.number,
               owner: context.repo.owner,
               repo: context.repo.repo,
-              body: '## ✅ Pipeline de Calidad\n\n- Linting: Completado\n- Tests: Completados\n- Build: Validado\n\n> Pipeline ejecutado automáticamente por CI'
+              body: '## ✅ Pipeline de Calidad\n\n- Linting: Aprobado\n- Tests: Aprobados\n- Formato: Aprobado\n- Build: Validado\n\n> Pipeline ejecutado automáticamente por CI'
             });

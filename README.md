@@ -21,9 +21,10 @@
 7. [Base de Datos](#base-de-datos)
 8. [Requisitos Previos](#requisitos-previos)
 9. [Instalacion](#instalacion)
-10. [Uso](#uso)
-11. [Documentacion](#documentacion)
-12. [Roadmap](#roadmap)
+10. [Instalacion con Docker](#instalacion-con-docker)
+11. [Uso](#uso)
+12. [Documentacion](#documentacion)
+13. [Roadmap](#roadmap)
 
 ---
 
@@ -140,66 +141,56 @@ RoyalStaySystem/
 │   ├── server.js          # Punto de entrada del servidor
 │   ├── app.js             # Configuracion de la aplicacion Express
 │   ├── package.json
+│   ├── Dockerfile         # Imagen de produccion
+│   ├── Dockerfile.dev     # Imagen de desarrollo (todas las deps + database/)
 │   └── README.md
 ├── frontend/              # Interfaz web estatica (HTML + CSS + JS)
-│   ├── public/            # Paginas (index, clientes)
+│   ├── public/            # Paginas (index, login, clientes)
 │   ├── src/js/            # Cliente API y logica de pantallas
 │   └── src/css/           # Estilos
 ├── database/              # Modelo compartido (fuera de ambas apps)
 │   ├── scripts/           # Script SQL del esquema
 │   ├── seeds/             # Datos semilla de prueba
-│   └── consultas/         # Consultas SQL del sistema
-├── docs/                  # Documentacion del proyecto
-│   ├── api/               # Documentacion de la API
-│   ├── arquitectura/      # Justificacion backend/frontend
-│   ├── er/                # Modelo entidad-relacion y diccionario
-│   ├── manual/            # Manual de instalacion y de usuario
-│   └── planificacion/     # Alcance, convenciones y hoja de ruta
-├── .github/workflows/     # Pipeline CI/CD
-├── docker-compose.yml     # Stack app + MySQL 8.0
-└── README.md
+│   └── consultas/         # Catalogo de consultas SQL
+├── docs/                  # Documentacion tecnica y funcional
+├── docker-compose.yml     # Stack desarrollo (app + db + migracion/seed auto)
+├── docker-compose.ci.yml  # Stack CI (app + db + tests)
+└── .github/workflows/     # Pipelines CI/CD
 ```
 
 ---
 
 ## Base de Datos
 
-La base de datos es el cimiento del sistema. Esta disenada a partir de un modelo entidad-relacion normalizado y contiene 21 tablas organizadas en cinco areas.
-
-- **Base de datos**: `bd_hotel_system_pms`
-- **Motor**: MySQL 8.0+
-- **Tablas**: 21
-- **Esquema**: `database/scripts/database.sql`
-- **Datos de prueba**: `database/seeds/PoblarBD_database.sql`
-- **Consultas**: `database/consultas/ConsultasBD_database.sql`
-
-### Areas del Modelo
+El modelo relacional `bd_hotel_system_pms` contiene **21 tablas** organizadas en cinco areas:
 
 | Area | Tablas |
 |------|--------|
-| Referencia | tipo_documento, cargo, tipo_mantenimiento, categoria_servicio, categoria_producto |
-| Negocio | cliente, empleado, usuario, habitacion, salon |
-| Transaccional | reserva, reserva_habitacion, reserva_salon, estadia, servicio, inventario, consumo, movimiento |
-| Financiera | factura, detalle_factura |
-| Operativa | mantenimiento |
+| Referencia | `tipo_documento`, `tipo_habitacion`, `tipo_salon`, `tipo_servicio`, `tipo_mantenimiento`, `cargo_empleado`, `metodo_pago`, `tipo_movimiento`, `estado_reserva`, `estado_estadia` |
+| Negocio | `cliente`, `empleado`, `usuario`, `habitacion`, `salon`, `servicio`, `producto` |
+| Transaccional | `reserva`, `reserva_habitacion`, `reserva_salon`, `estadia`, `consumo` |
+| Financiera | `factura`, `detalle_factura` |
+| Operativa | `mantenimiento`, `movimiento_inventario` |
 
-### Elementos del Modelo
+Incluye:
+- Claves primarias y foraneas con integridad referencial
+- `CHECK` constraints para validar estados y rangos
+- Columna calculada `detalle_factura.subtotal` (`GENERATED ALWAYS AS ... STORED`)
+- Trigger `tg_actualizar_stock` que actualiza `producto.stock` al insertar en `movimiento_inventario`
 
-- **Disparador `tg_actualizar_stock`**: actualiza automaticamente el stock del inventario al registrar movimientos de entrada o salida.
-- **Columnas calculadas**: campos generados automaticamente (`GENERATED ALWAYS AS ... STORED`) como subtotales, totales y tiempos de uso.
-- **Restricciones de integridad**: claves foraneas y check constraints que validan estados y reglas de negocio.
-- **Relaciones opcionales**: los consumos pueden referenciar servicios o productos; el mantenimiento puede aplicarse a habitaciones o salones.
-
-Para el detalle completo de las tablas consultar el [Diccionario de Datos](docs/er/diccionario-datos.md).
+Ver [Diccionario de Datos](docs/er/diccionario-datos.md) y [Datos Iniciales](docs/er/datos-iniciales.md).
 
 ---
 
 ## Requisitos Previos
 
-- Node.js 18 o superior.
-- MySQL 8.0 o superior.
-- Git para el control de versiones.
-- npm (incluido con Node.js).
+| Herramienta | Version minima | Verificar |
+|-------------|----------------|-----------|
+| Node.js | 18+ | `node -v` |
+| npm | 9+ | `npm -v` |
+| MySQL | 8.0 | `mysql --version` |
+| Git | cualquiera | `git --version` |
+| Docker | 20+ (opcional) | `docker --version` |
 
 ---
 
@@ -212,32 +203,27 @@ git clone https://github.com/jmartinezsys/RoyalStaySystem.git
 cd RoyalStaySystem
 ```
 
-### 2. Instalar dependencias del backend
+### 2. Instalar dependencias (backend)
 
 ```bash
 cd backend
 npm install
 ```
 
-### 3. Configurar las variables de entorno
-
-Copiar el archivo `.env.example` a `.env` dentro de `backend/` y completar los valores de conexion a la base de datos:
+### 3. Configurar variables de entorno
 
 ```bash
 cp .env.example .env
+# Editar .env con DB_PASSWORD, JWT_SECRET, etc.
 ```
 
 ### 4. Crear la base de datos
-
-Ejecutar el script del esquema para crear la base de datos, las tablas y las restricciones:
 
 ```bash
 mysql -u <usuario> -p < database/scripts/database.sql
 ```
 
-### 5. Cargar los datos de prueba
-
-Ejecutar el script de datos semilla para poblar la base de datos con informacion de ejemplo:
+### 5. Cargar datos de prueba
 
 ```bash
 mysql -u <usuario> -p < database/seeds/PoblarBD_database.sql
@@ -249,9 +235,33 @@ mysql -u <usuario> -p < database/seeds/PoblarBD_database.sql
 npm run dev
 ```
 
-El frontend no requiere instalacion: con el backend en marcha, abrir `frontend/public/index.html` en el navegador (ver [frontend/README.md](frontend/README.md)).
+El servidor queda disponible en `http://localhost:3000`. El frontend se abre con `frontend/public/index.html` (ver [frontend/README.md](frontend/README.md)).
 
-Para una guia detallada de instalacion consultar la [Guia de Instalacion](docs/manual/guia-instalacion.md).
+Para una guia detallada consultar la [Guia de Instalacion](docs/manual/guia-instalacion.md).
+
+---
+
+## Instalacion con Docker
+
+Levantar el stack completo (backend + MySQL 8.0) con migracion y seed automaticos:
+
+```bash
+docker-compose up --build
+```
+
+Servicios definidos:
+
+| Servicio | Descripcion |
+|----------|-------------|
+| `app` | Backend Node.js (`backend/Dockerfile.dev`) con recarga automatica |
+| `db` | MySQL 8.0, base `bd_hotel_system_pms` creada automaticamente |
+
+- La API queda en `http://localhost:3000`
+- **Al iniciar, `app` ejecuta `db:migrate -- --fresh` y `db:seed`**, poblando la BD
+- El frontend estatico se sirve desde `frontend/public/` (levantar con `npx serve frontend/public` en otro puerto si se desea)
+- Volumen `mysql_data` persiste datos entre reinicios
+
+Para CI: `docker-compose -f docker-compose.ci.yml up --build --abort-on-container-exit`
 
 ---
 
@@ -287,9 +297,11 @@ La documentacion completa del proyecto se encuentra en `docs/`, con un indice ge
 ## Roadmap
 
 - [x] Definir el stack tecnologico (Node.js, Express, MySQL, JWT).
-- [ ] Implementar la capa de acceso a datos.
+- [ ] Implementar la capa de acceso a datos (modelos SQL reales).
 - [ ] Desarrollar los modulos funcionales priorizados.
-- [ ] Construir el modulo de autenticacion y control de acceso.
+- [ ] Construir el modulo de autenticacion y control de acceso (`/api/auth/login`, JWT real).
 - [ ] Implementar el modulo de reportes y estadisticas.
 - [ ] Cubrir los modulos con pruebas unitarias, de integracion y de extremo a extremo.
 - [x] Publicar la documentacion inicial de la API.
+- [x] Stack Docker funcional con migracion/seed automaticos.
+- [x] Frontend con login JWT y API base configurable.

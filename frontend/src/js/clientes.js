@@ -4,10 +4,10 @@ async function loadClientes() {
   const output = document.getElementById('clientes-output');
   try {
     const result = await api.list('clientes');
-    setApiStatus(true);
+    api.setApiStatus(true);
     output.textContent = JSON.stringify(result, null, 2);
   } catch (error) {
-    setApiStatus(false);
+    api.setApiStatus(false);
     output.textContent = `Error: ${error.message}`;
   }
 }
@@ -27,6 +27,9 @@ async function handleSubmit(event) {
 }
 
 document.addEventListener('DOMContentLoaded', () => {
+  const user = api.requireAuth();
+  if (!user) return;
+
   loadClientes();
   document.getElementById('reload').addEventListener('click', loadClientes);
   document.getElementById('cliente-form').addEventListener('submit', handleSubmit);

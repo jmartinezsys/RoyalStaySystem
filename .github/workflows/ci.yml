@@ -14,14 +14,13 @@ env:
   DB_NAME: bd_hotel_system_pms
   JWT_SECRET: test-secret-key-for-ci
 
-defaults:
-  run:
-    working-directory: backend
-
 jobs:
   lint:
     name: Linting & Code Style
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -59,6 +58,9 @@ jobs:
           --health-retries=10
         ports:
           - 3306:3306
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -72,6 +74,28 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Run database migrations
+        run: npm run db:migrate -- --fresh
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USER: root
+          DB_PASSWORD: ''
+          DB_NAME: bd_hotel_system_pms
+          JWT_SECRET: test-secret-key-for-ci
+          NODE_ENV: test
+
+      - name: Run database seeds
+        run: npm run db:seed
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USER: root
+          DB_PASSWORD: ''
+          DB_NAME: bd_hotel_system_pms
+          JWT_SECRET: test-secret-key-for-ci
+          NODE_ENV: test
 
       - name: Run Unit Tests
         run: npm run test:unit -- --coverage
@@ -114,6 +138,9 @@ jobs:
           MYSQL_DATABASE: bd_hotel_system_pms
         ports:
           - 3306:3306
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -128,10 +155,40 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Run database migrations
+        run: npm run db:migrate -- --fresh
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USER: root
+          DB_PASSWORD: ''
+          DB_NAME: bd_hotel_system_pms
+          JWT_SECRET: test-secret-key-for-ci
+          NODE_ENV: test
+
+      - name: Run database seeds
+        run: npm run db:seed
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USER: root
+          DB_PASSWORD: ''
+          DB_NAME: bd_hotel_system_pms
+          JWT_SECRET: test-secret-key-for-ci
+          NODE_ENV: test
+
       - name: Start server
         run: |
           npm run dev &
-          sleep 10
+          SERVER_PID=$!
+          echo "SERVER_PID=$SERVER_PID" >> $GITHUB_ENV
+          for i in {1..30}; do
+            if wget -q --spider http://localhost:3000/; then
+              echo "Server ready"
+              break
+            fi
+            sleep 1
+          done
         env:
           DB_HOST: 127.0.0.1
           DB_PORT: 3306
@@ -154,9 +211,16 @@ jobs:
           NODE_ENV: test
           PORT: 3000
 
+      - name: Stop server
+        if: always()
+        run: kill $SERVER_PID 2>/dev/null || true
+
   security:
     name: Security Audit
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
@@ -168,13 +232,16 @@ jobs:
           cache: 'npm'
           cache-dependency-path: backend/package-lock.json
 
+      - name: Install dependencies
+        run: npm ci
+
       - name: Run npm audit
         run: npm audit --audit-level=moderate
 
       - name: Run secret scanning
         uses: trufflesecurity/trufflehog@main
         with:
-          path: .
+          path: backend
 
   build:
     name: Build & Deploy Ready
@@ -192,20 +259,29 @@ jobs:
           cache: 'npm'
           cache-dependency-path: backend/package-lock.json
 
-      - name: Install dependencies
+      - name: Install production dependencies
         run: npm ci --production
+        working-directory: backend
 
       - name: Verify build
         run: npm run build
+        working-directory: backend
 
       - name: Create deployment artifact
         run: |
           mkdir -p dist
-          cp -r backend dist/backend
+          cp -r backend dist/
           rm -rf dist/backend/node_modules dist/backend/coverage
-          cp -r database dist/database
+          cp -r database dist/
           cp backend/.env.example dist/backend/.env.example
           echo "Build artifact ready"
+
+      - name: Upload deployment artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: deployment-artifact
+          path: dist/
+          retention-days: 7
 
   notify:
     name: Notification

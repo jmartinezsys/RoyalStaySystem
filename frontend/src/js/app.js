@@ -18,12 +18,19 @@ const MODULES = [
 ];
 
 async function init() {
+  const user = api.requireAuth();
+  if (!user) return;
+
+  const userBadge = document.getElementById('user-info');
+  userBadge.textContent = `${user.username} (${user.cargo || user.role || 'usuario'})`;
+  userBadge.className = 'badge badge-ok';
+
   try {
     const health = await api.health();
-    setApiStatus(true);
+    api.setApiStatus(true);
     document.getElementById('health-output').textContent = JSON.stringify(health, null, 2);
   } catch (error) {
-    setApiStatus(false);
+    api.setApiStatus(false);
     document.getElementById('health-output').textContent =
       `No se pudo contactar la API: ${error.message}\nInicia el backend con "npm run dev" en backend/.`;
   }
@@ -36,6 +43,15 @@ async function init() {
     card.innerHTML = `<h3>${modulo}</h3><p>${descripcion}</p><code>GET /api/${modulo}</code>${demo}`;
     grid.appendChild(card);
   });
+
+  const logoutBtn = document.createElement('button');
+  logoutBtn.textContent = 'Cerrar sesion';
+  logoutBtn.style.marginTop = '1rem';
+  logoutBtn.addEventListener('click', () => {
+    api.auth.logout();
+    window.location.href = 'login.html';
+  });
+  document.querySelector('.topbar').appendChild(logoutBtn);
 }
 
 document.addEventListener('DOMContentLoaded', init);

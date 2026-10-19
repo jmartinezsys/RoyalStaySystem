@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Login - RoyalStaySystem</title>
+  <link rel="stylesheet" href="../src/css/styles.css" />
+</head>
+<body>
+  <main class="container" style="max-width: 420px; margin-top: 6rem;">
+    <header class="topbar" style="text-align: center; border-bottom: none;">
+      <h1>RoyalStaySystem</h1>
+      <p>Sistema de gestion hotelera (PMS)</p>
+    </header>
+
+    <section class="card" style="margin-top: 2rem;">
+      <h2 style="text-align: center; margin-bottom: 1.5rem;">Iniciar sesion</h2>
+      <form id="login-form" class="form">
+        <label>
+          Usuario
+          <input name="username" type="text" autocomplete="username" required />
+        </label>
+        <label>
+          Contrasena
+          <input name="password" type="password" autocomplete="current-password" required />
+        </label>
+        <button type="submit">Entrar</button>
+      </form>
+      <p id="login-error" class="hint" style="color: var(--error); min-height: 1.2em; text-align: center;"></p>
+      <p class="hint" style="text-align: center; margin-top: 1rem;">
+        Demo: usa cualquier usuario de la base de datos semilla.
+        <br />
+        La API base se configura automaticamente (http://localhost:3000/api).
+      </p>
+    </section>
+
+    <footer class="footer" style="margin-top: 2rem;">
+      <small>RoyalStaySystem &middot; Frontend estatico &middot; Sin framework</small>
+    </footer>
+  </main>
+
+  <script src="../src/js/api.js"></script>
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const form = document.getElementById('login-form');
+      const errorEl = document.getElementById('login-error');
+
+      if (api.auth.me()) {
+        window.location.href = 'index.html';
+        return;
+      }
+
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        errorEl.textContent = '';
+        const formData = new FormData(form);
+        const username = formData.get('username');
+        const password = formData.get('password');
+
+        try {
+          const result = await api.auth.login(username, password);
+          if (result.token && result.user) {
+            api.setAuth(result.token, result.user);
+            window.location.href = 'index.html';
+          } else {
+            errorEl.textContent = 'Respuesta de login inesperada';
+          }
+        } catch (err) {
+          errorEl.textContent = err.message;
+        }
+      });
+    });
+  </script>
+</body>
+</html>
