@@ -3,10 +3,10 @@ const { query } = require('../../../config/database');
 exports.dashboard = async () => {
   const [clientes, habitaciones, reservas, facturas, mantenimiento] = await Promise.all([
     query('SELECT COUNT(*) AS total FROM cliente'),
-    query("SELECT estado, COUNT(*) AS total FROM habitacion GROUP BY estado"),
-    query("SELECT estado, COUNT(*) AS total FROM reserva GROUP BY estado"),
+    query('SELECT estado, COUNT(*) AS total FROM habitacion GROUP BY estado'),
+    query('SELECT estado, COUNT(*) AS total FROM reserva GROUP BY estado'),
     query('SELECT COALESCE(SUM(total),0) AS total FROM factura'),
-    query("SELECT COUNT(*) AS total FROM mantenimiento WHERE estado <> 'Finalizado'"),
+    query('SELECT COUNT(*) AS total FROM mantenimiento WHERE estado <> \'Finalizado\''),
   ]);
   const roomCount = habitaciones.reduce((sum, row) => sum + Number(row.total), 0);
   const occupied = Number(habitaciones.find((row) => row.estado === 'Ocupada')?.total || 0);

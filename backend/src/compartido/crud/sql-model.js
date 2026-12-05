@@ -52,7 +52,7 @@ function createSqlModel({ table, primaryKey, fields, searchFields = [] }) {
       return transaction(async (connection) => {
         const [current] = await connection.execute(`SELECT 1 FROM \`${table}\` WHERE \`${primaryKey}\` = ? LIMIT 1`, [id]);
         if (!current.length) return null;
-        const [result] = await connection.execute(
+        await connection.execute(
           `UPDATE \`${table}\` SET ${entries.map(([key]) => `\`${key}\` = ?`).join(', ')} WHERE \`${primaryKey}\` = ?`,
           [...entries.map(([, value]) => value), id],
         );

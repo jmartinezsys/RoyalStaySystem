@@ -10,7 +10,8 @@ module.exports = {
     return base.create({ ...data, estado: data.estado || 'Disponible' });
   },
   async update(id, data) {
-    const { estado, ...safe } = data || {};
+    const safe = { ...(data || {}) };
+    delete safe.estado;
     return base.update(id, safe);
   },
 };

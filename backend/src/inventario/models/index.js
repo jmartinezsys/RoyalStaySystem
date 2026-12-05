@@ -9,7 +9,8 @@ module.exports = {
     return base.create({ ...data, stock: 0 });
   },
   async update(id, data) {
-    const { stock, ...safe } = data || {};
+    const safe = { ...(data || {}) };
+    delete safe.stock;
     if (safe.precio_unitario !== undefined && (!Number.isFinite(Number(safe.precio_unitario)) || Number(safe.precio_unitario) < 0)) {
       throw Object.assign(new Error('El precio unitario debe ser no negativo'), { statusCode: 400 });
     }
