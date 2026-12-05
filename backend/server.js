@@ -20,7 +20,9 @@ async function start() {
     if (shuttingDown) return;
     shuttingDown = true;
     server.close(async () => {
-      try { await flushAudit(); } finally {
+      try {
+        await flushAudit();
+      } finally {
         await pool.end();
         process.exit(0);
       }

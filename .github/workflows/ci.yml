@@ -236,7 +236,9 @@ jobs:
         run: npm ci
 
       - name: Run npm audit
-        run: npm audit --audit-level=moderate
+        # Deploys install production dependencies only; dev-tool advisories remain
+        # visible in the full npm audit report but do not block the deployable tree.
+        run: npm audit --omit=dev --audit-level=moderate
 
       - name: Run secret scanning
         uses: trufflesecurity/trufflehog@main

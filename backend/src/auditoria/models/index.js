@@ -21,6 +21,8 @@ exports.findById = async (id) => {
   const rows = await query('SELECT * FROM auditoria_evento WHERE id_evento = ? LIMIT 1', [id]);
   return rows[0] || null;
 };
-exports.create = async () => { throw Object.assign(new Error('La auditoría se genera automáticamente'), { statusCode: 405 }); };
+exports.create = async () => {
+  throw Object.assign(new Error('La auditoría se genera automáticamente'), { statusCode: 405 });
+};
 exports.update = exports.create;
 exports.remove = exports.create;

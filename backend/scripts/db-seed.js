@@ -20,7 +20,9 @@ async function main() {
       seed_key VARCHAR(120) PRIMARY KEY,
       aplicado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4`);
-    const [done] = await connection.execute('SELECT seed_key FROM seed_runs WHERE seed_key = ?', [key]);
+    const [done] = await connection.execute('SELECT seed_key FROM seed_runs WHERE seed_key = ?', [
+      key,
+    ]);
     if (done.length) {
       console.log('Seed inicial ya aplicado; no se modificaron datos.');
       return;
@@ -34,7 +36,9 @@ async function main() {
     }
 
     const seedPath = path.resolve(__dirname, '../../database/seeds/PoblarBD_database.sql');
-    const statements = splitStatements(fs.readFileSync(seedPath, 'utf8')).filter((sql) => !/^\s*use\s+/i.test(sql));
+    const statements = splitStatements(fs.readFileSync(seedPath, 'utf8')).filter(
+      (sql) => !/^\s*use\s+/i.test(sql),
+    );
     await connection.beginTransaction();
     try {
       for (const statement of statements) await connection.query(statement);

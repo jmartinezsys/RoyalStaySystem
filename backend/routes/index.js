@@ -14,7 +14,9 @@ router.get('/dashboard', authenticateToken, async (req, res, next) => {
     const data = await reportModel.dashboard();
     if (!(req.user.permissions || []).includes('facturacion:read')) delete data.ingresos_facturados;
     res.json({ success: true, data });
-  } catch (error) { next(error); }
+  } catch (error) {
+    next(error);
+  }
 });
 router.get('/audit-status', protect('auditoria'), auditStatus);
 router.use('/catalogos', catalogosRoutes);

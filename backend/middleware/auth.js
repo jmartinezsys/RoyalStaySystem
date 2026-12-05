@@ -6,7 +6,10 @@ function authenticateToken(req, res, next) {
   if (!match) return res.status(401).json({ success: false, message: 'Token de acceso requerido' });
   const secret = process.env.JWT_SECRET;
   if (!secret || secret.length < 32) {
-    return res.status(503).json({ success: false, message: 'La autenticación no está configurada; define JWT_SECRET (mínimo 32 caracteres)' });
+    return res.status(503).json({
+      success: false,
+      message: 'La autenticación no está configurada; define JWT_SECRET (mínimo 32 caracteres)',
+    });
   }
   try {
     req.user = jwt.verify(match[1], secret, { algorithms: ['HS256'] });
@@ -20,7 +23,9 @@ function authorizePermission(resource, action) {
   return (req, res, next) => {
     const permissions = req.user?.permissions || [];
     if (permissions.includes(`${resource}:${action}`)) return next();
-    return res.status(403).json({ success: false, message: 'No tienes permiso para esta operación' });
+    return res
+      .status(403)
+      .json({ success: false, message: 'No tienes permiso para esta operación' });
   };
 }
 
@@ -33,7 +38,10 @@ function actionForMethod(method) {
 }
 
 function protect(resource) {
-  return [authenticateToken, (req, res, next) => authorizePermission(resource, actionForMethod(req.method))(req, res, next)];
+  return [
+    authenticateToken,
+    (req, res, next) => authorizePermission(resource, actionForMethod(req.method))(req, res, next),
+  ];
 }
 
 module.exports = { authenticateToken, authorizePermission, protect, actionForMethod };

@@ -12,7 +12,10 @@ const { errorHandler, notFound } = require('./middleware/errorHandler');
 const app = express();
 
 app.use(helmet());
-const allowedOrigins = (process.env.CORS_ORIGINS || '').split(',').map((origin) => origin.trim()).filter(Boolean);
+const allowedOrigins = (process.env.CORS_ORIGINS || '')
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
 app.use(cors({ origin: allowedOrigins.length ? allowedOrigins : false }));
 app.use(morgan(process.env.LOG_LEVEL || 'dev'));
 app.use(express.json({ limit: '1mb' }));
@@ -34,7 +37,10 @@ app.get('/', (req, res) => {
 
 const frontendDir = path.resolve(__dirname, '../frontend');
 app.get('/app', (req, res) => res.redirect('/app/public/'));
-app.use('/app', express.static(frontendDir, { maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0 }));
+app.use(
+  '/app',
+  express.static(frontendDir, { maxAge: process.env.NODE_ENV === 'production' ? '1h' : 0 }),
+);
 
 app.use('/api', routes);
 

@@ -2,7 +2,9 @@ const { randomUUID } = require('crypto');
 const { pool } = require('../config/database');
 
 const configuredMax = Number.parseInt(process.env.AUDIT_QUEUE_MAX || '500', 10);
-const MAX_PENDING = Number.isFinite(configuredMax) ? Math.min(10000, Math.max(50, configuredMax)) : 500;
+const MAX_PENDING = Number.isFinite(configuredMax)
+  ? Math.min(10000, Math.max(50, configuredMax))
+  : 500;
 const BATCH_SIZE = 25;
 const pending = [];
 let scheduled = false;
@@ -15,7 +17,9 @@ function safeChanges(body) {
     if (/password|token|secret|authorization|credential/i.test(key)) delete copy[key];
   }
   const serialized = JSON.stringify({ fields: Object.keys(copy), values: copy });
-  return serialized.length > 8000 ? JSON.stringify({ fields: Object.keys(copy), truncated: true }) : serialized;
+  return serialized.length > 8000
+    ? JSON.stringify({ fields: Object.keys(copy), truncated: true })
+    : serialized;
 }
 
 async function flushAudit() {
@@ -24,8 +28,15 @@ async function flushAudit() {
     const batch = pending.splice(0, BATCH_SIZE);
     const placeholders = batch.map(() => '(?,?,?,?,?,?,?,?,?)').join(',');
     const values = batch.flatMap((event) => [
-      event.requestId, event.userId, event.action, event.resource, event.resourceId,
-      event.method, event.route, event.status, event.changes,
+      event.requestId,
+      event.userId,
+      event.action,
+      event.resource,
+      event.resourceId,
+      event.method,
+      event.route,
+      event.status,
+      event.changes,
     ]);
     try {
       await pool.execute(
@@ -34,7 +45,10 @@ async function flushAudit() {
       );
     } catch (error) {
       dropped += batch.length;
-      if (dropped === batch.length) console.error('Auditoría: no se pudo persistir el lote inicial; eventos en memoria descartados.');
+      if (dropped === batch.length)
+        console.error(
+          'Auditoría: no se pudo persistir el lote inicial; eventos en memoria descartados.',
+        );
     }
   }
 }
@@ -59,7 +73,15 @@ function auditRequest(req, res, next) {
       return;
     }
     const method = req.method;
-    const action = req.auditAction || (method === 'GET' ? 'read' : method === 'POST' ? 'create' : method === 'DELETE' ? 'delete' : 'update');
+    const action =
+      req.auditAction ||
+      (method === 'GET'
+        ? 'read'
+        : method === 'POST'
+          ? 'create'
+          : method === 'DELETE'
+            ? 'delete'
+            : 'update');
     pending.push({
       requestId,
       userId: req.user?.sub || null,

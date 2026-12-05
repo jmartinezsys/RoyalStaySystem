@@ -31,11 +31,19 @@ exports.findById = async (id) => {
 
 exports.create = async (data) => {
   if (!data?.id_empleado || !data?.username || !data?.password) {
-    throw Object.assign(new Error('id_empleado, username y password son obligatorios'), { statusCode: 400 });
+    throw Object.assign(new Error('id_empleado, username y password son obligatorios'), {
+      statusCode: 400,
+    });
   }
-  if (String(data.password).length < 12) throw Object.assign(new Error('La contraseña debe tener al menos 12 caracteres'), { statusCode: 400 });
+  if (String(data.password).length < 12)
+    throw Object.assign(new Error('La contraseña debe tener al menos 12 caracteres'), {
+      statusCode: 400,
+    });
   const hash = await bcrypt.hash(String(data.password), SALT_ROUNDS);
-  const result = await query('INSERT INTO usuario (id_empleado, username, password) VALUES (?, ?, ?)', [data.id_empleado, String(data.username).trim(), hash]);
+  const result = await query(
+    'INSERT INTO usuario (id_empleado, username, password) VALUES (?, ?, ?)',
+    [data.id_empleado, String(data.username).trim(), hash],
+  );
   return exports.findById(result.insertId);
 };
 
@@ -43,10 +51,16 @@ exports.update = async (id, data) => {
   const entries = [];
   if (data?.username) entries.push(['username', String(data.username).trim()]);
   if (data?.password) {
-    if (String(data.password).length < 12) throw Object.assign(new Error('La contraseña debe tener al menos 12 caracteres'), { statusCode: 400 });
+    if (String(data.password).length < 12)
+      throw Object.assign(new Error('La contraseña debe tener al menos 12 caracteres'), {
+        statusCode: 400,
+      });
     entries.push(['password', await bcrypt.hash(String(data.password), SALT_ROUNDS)]);
   }
-  if (!entries.length) throw Object.assign(new Error('Solo se permiten cambiar username o password'), { statusCode: 400 });
+  if (!entries.length)
+    throw Object.assign(new Error('Solo se permiten cambiar username o password'), {
+      statusCode: 400,
+    });
   await transaction(async (connection) => {
     const [result] = await connection.execute(
       `UPDATE usuario SET ${entries.map(([key]) => `\`${key}\` = ?`).join(', ')} WHERE id_usuario = ?`,
