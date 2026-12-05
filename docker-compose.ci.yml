@@ -13,13 +13,14 @@ services:
       - DB_PASSWORD=
       - DB_NAME=bd_hotel_system_pms
       - DB_PORT=3306
-      - JWT_SECRET=test-secret-key-ci
+      - JWT_SECRET=test-secret-key-ci-change-me-32chars
     depends_on:
       db:
         condition: service_healthy
     volumes:
       - ./backend:/app
       - ./database:/database
+      - ./frontend:/frontend
       - /app/node_modules
     command: >
       sh -c "npm run db:migrate -- --fresh &&

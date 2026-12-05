@@ -18,6 +18,7 @@
     "build": "node -e \"require('./app'); console.log('Build validado correctamente')\"",
     "db:migrate": "node scripts/db-migrate.js",
     "db:seed": "node scripts/db-seed.js",
+    "db:create-admin": "node scripts/create-admin.js",
     "ci": "npm run lint && npm run test:coverage && npm run build"
   },
   "dependencies": {

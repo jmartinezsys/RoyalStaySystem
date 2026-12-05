@@ -1,177 +1,63 @@
-# Guia de Instalacion
+# Guía de instalación
 
-Pasos para instalar y ejecutar RoyalStaySystem en un entorno de desarrollo.
+## Requisitos
 
-## Tabla de Contenidos
+- Node.js 18 o superior y npm 9 o superior.
+- MySQL 8.0 con permiso para crear tablas y triggers.
+- Docker Compose opcional.
 
-- [Requisitos Previos](#requisitos-previos)
-- [1. Clonar el Repositorio](#1-clonar-el-repositorio)
-- [2. Instalar Dependencias](#2-instalar-dependencias)
-- [3. Configurar Variables de Entorno](#3-configurar-variables-de-entorno)
-- [4. Crear la Base de Datos](#4-crear-la-base-de-datos)
-- [5. Cargar Datos de Prueba](#5-cargar-datos-de-prueba)
-- [6. Iniciar el Servidor](#6-iniciar-el-servidor)
-- [7. Instalacion con Docker](#7-instalacion-con-docker)
-- [Solucion de Problemas](#solucion-de-problemas)
+## Instalación local
 
----
-
-## Requisitos Previos
-
-| Herramienta | Version minima | Verificar |
-|-------------|----------------|-----------|
-| Node.js | 18 o superior | `node -v` |
-| npm | 9 o superior | `npm -v` |
-| MySQL | 8.0 | `mysql --version` |
-| Git | cualquiera | `git --version` |
-
----
-
-## 1. Clonar el Repositorio
-
-```bash
-git clone https://github.com/jmartinezsys/RoyalStaySystem.git
-cd RoyalStaySystem
-```
-
----
-
-## 2. Instalar Dependencias
-
-Las dependencias viven en `backend/` (cada aplicacion gestiona las suyas):
+Desde la raíz del repositorio:
 
 ```bash
 cd backend
 npm install
 ```
 
-Este comando instala todas las dependencias declaradas en `backend/package.json`. El frontend no requiere instalacion (HTML + CSS + JS plano).
-
----
-
-## 3. Configurar Variables de Entorno
-
-Dentro de `backend/`, crear el archivo de configuracion a partir de la plantilla:
+Copia `backend/.env.example` como `backend/.env` y configura `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` y un `JWT_SECRET` aleatorio de al menos 32 caracteres. Desde `backend/`, ejecuta:
 
 ```bash
-cp .env.example .env
-```
-
-Las variables principales son:
-
-| Variable | Descripcion |
-|----------|-------------|
-| DB_HOST | Servidor de la base de datos (por defecto `localhost`) |
-| DB_PORT | Puerto de MySQL (por defecto `3306`) |
-| DB_USER | Usuario de la base de datos |
-| DB_PASSWORD | Contrasena del usuario |
-| DB_NAME | Nombre de la base de datos (`bd_hotel_system_pms`) |
-| JWT_SECRET | Clave secreta para firmar los tokens JWT |
-| PORT | Puerto del servidor HTTP |
-
----
-
-## 4. Crear la Base de Datos
-
-Ejecutar el script del esquema para crear la base de datos, las tablas y las restricciones:
-
-```bash
-mysql -u <usuario> -p < database/scripts/database.sql
-```
-
-El sistema solicitara la contrasena del usuario de MySQL. Al finalizar se crea la base de datos `bd_hotel_system_pms` con las 21 tablas del sistema, sus claves, restricciones y el disparador `tg_actualizar_stock`.
-
----
-
-## 5. Cargar Datos de Prueba
-
-Poblar la base de datos con informacion de ejemplo:
-
-```bash
-mysql -u <usuario> -p < database/seeds/PoblarBD_database.sql
-```
-
-Los datos semilla incluyen clientes de distintas nacionalidades, empleados con cargos, 15 habitaciones, 12 salones, 18 reservas, consumos, movimientos de inventario y 4 facturas, entre otros.
-
-> El catalogo completo de las 20 consultas del sistema esta disponible en `database/consultas/ConsultasBD_database.sql`.
-
----
-
-## 6. Iniciar el Servidor
-
-Desde `backend/`. Modo de desarrollo (con recarga automatica):
-
-```bash
+npm run db:migrate
+npm run db:seed
 npm run dev
 ```
 
-Modo de produccion:
+`db:migrate` instala el esquema base en una base vacía y aplica únicamente migraciones aún no registradas. No borra ni reconstruye bases existentes. `db:seed` aplica los datos de ejemplo una vez; si detecta clientes existentes, conserva la base y no inserta el seed. El frontend queda en `http://localhost:3000/app`.
 
-```bash
-npm start
+## Crear el primer administrador
+
+El seed conserva usuarios de ejemplo antiguos con contraseñas de marcador que no son válidas para autenticación. Después de instalar dependencias y aplicar migraciones, crea la cuenta de Jorge desde `backend/`. La contraseña se recibe por variable de entorno, se guarda con bcrypt y nunca se imprime ni se añade al repositorio.
+
+En PowerShell:
+
+```powershell
+$securePassword = Read-Host 'Contraseña (mínimo 12 caracteres)' -AsSecureString
+$env:BOOTSTRAP_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', $securePassword).Password
+npm run db:create-admin
+Remove-Item Env:BOOTSTRAP_ADMIN_PASSWORD
+Remove-Variable securePassword
 ```
 
-El servidor queda disponible en la URL y puerto configurados (por defecto `http://localhost:3000`). Con el backend en marcha, el frontend se usa abriendo `frontend/public/index.html` en el navegador.
+El usuario predeterminado es `jorgeamartinez@royalstaysystem.co`; el empleado queda asociado al cargo `Gerente`, al que la migración asigna permisos de administración. La herramienta rechaza contraseñas de menos de 12 caracteres y no altera una cuenta existente. Configura `ADMIN_FIRST_NAME`, `ADMIN_LAST_NAME`, `ADMIN_EMAIL` y `ADMIN_SEX` si necesitas ajustar los datos del empleado.
 
-Alternativa a los pasos 4 y 5 (sin cliente `mysql`): los runners Node ejecutan los mismos scripts SQL del paso 4 y 5:
+## Docker Compose
 
-```bash
-npm run db:migrate   # esquema (agregar -- --fresh para reconstruir)
-npm run db:seed       # datos de prueba
-```
-
-### Scripts disponibles
-
-| Script | Descripcion |
-|--------|-------------|
-| `npm start` | Inicia el servidor en produccion |
-| `npm run dev` | Inicia en desarrollo con recarga automatica (nodemon) |
-| `npm test` | Ejecuta los tests con Jest en modo verbose |
-| `npm run test:coverage` | Ejecuta tests y genera reporte de cobertura |
-| `npm run lint` | Valida calidad de codigo con ESLint |
-| `npm run format` | Aplica Prettier sobre el codigo |
-| `npm run ci` | Pipeline local: lint + tests + cobertura |
-
----
-
-## 7. Instalacion con Docker
-
-Levantar el stack completo (aplicacion + MySQL 8.0) con Docker Compose:
+Desde la raíz:
 
 ```bash
-docker-compose up --build
+docker compose up --build
 ```
 
-El archivo `docker-compose.yml` define dos servicios:
+El contenedor aplica migraciones incrementales, ejecuta el seed idempotente y arranca la API. Reiniciar los contenedores conserva el volumen MySQL; no se usa `--fresh` automáticamente. Para reconstruir una base local de desarrollo, ejecuta explícitamente `npm run db:migrate -- --fresh` desde `backend/`. Esta operación elimina todos los datos de esa base y está deshabilitada cuando `NODE_ENV=production`.
 
-| Servicio | Descripcion |
-|----------|-------------|
-| `app` | Aplicacion Node.js con recarga automatica (`npm run dev`) usando `backend/Dockerfile.dev` |
-| `db` | MySQL 8.0 con la base `bd_hotel_system_pms` creada automaticamente |
+## Configuración de impuestos
 
-- La aplicacion se expone en `http://localhost:3000`.
-- **Al iniciar, el contenedor `app` ejecuta automaticamente `npm run db:migrate -- --fresh` y `npm run db:seed`**, poblando la base de datos con el esquema y los datos de prueba.
-- El volumen `mysql_data` persiste los datos entre reinicios.
-- El frontend se sirve desde `frontend/public/` y se accede via `http://localhost:3000` (el backend sirve archivos estaticos) o levantando `npx serve frontend/public` en otro puerto.
+Después de iniciar sesión como administrador, abre **Configuración** y establece `impuesto_porcentaje` según la configuración del hotel. El valor inicial es `0`; las facturas calculan impuesto con esa tasa. El sistema no fija una tasa legal.
 
-> `docker-compose.ci.yml` se usa en el pipeline de CI/CD (ver [Convenciones](../planificacion/convenciones.md)).
+## Verificación rápida
 
----
-
-## Solucion de Problemas
-
-| Problema | Causa probable | Solucion |
-|----------|----------------|----------|
-| Error de conexion a la base de datos | Variables de entorno incorrectas | Verificar DB_HOST, DB_PORT, DB_USER, DB_PASSWORD y DB_NAME en `.env` |
-| Tabla o base de datos no encontrada | No se ejecutaron los scripts SQL | Ejecutar los pasos 4 y 5 |
-| Puerto en uso | Otra aplicacion usando el puerto | Cambiar `PORT` en `.env` |
-| Token invalido o expirado | `JWT_SECRET` cambiado entre reinicios | Mantener un `JWT_SECRET` fijo |
-| `docker-compose up` falla en `npm run dev` | Imagen usa dependencias de produccion | Usar `backend/Dockerfile.dev` (instala todas las deps) |
-
----
-
-## Vinculos Relacionados
-
-- [Manual de Usuario](manual-usuario.md)
-- [Documentacion de la API](../api/documentacion-api.md)
-- [README principal](../../README.md)
+- `GET http://localhost:3000/` devuelve información del servicio.
+- `GET http://localhost:3000/api/health` no requiere autenticación.
+- `http://localhost:3000/app` muestra el inicio de sesión del panel.
+- Los endpoints de negocio requieren un usuario válido y permiso para la acción.

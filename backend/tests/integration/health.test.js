@@ -24,9 +24,10 @@ describe('Integracion: salud y contrato de la API', () => {
     expect(typeof res.body.message).toEqual('string');
   });
 
-  it('los modulos responden JSON con success:true', async () => {
+  it('los módulos requieren autenticación antes de acceder a datos', async () => {
     const res = await request(app).get('/api/habitaciones');
     expect(res.headers['content-type']).toMatch(/json/);
-    expect(res.body.success).toBe(true);
+    expect(res.statusCode).toBe(401);
+    expect(res.body.success).toBe(false);
   });
 });

@@ -1,26 +1,18 @@
-const { query, transaction } = require('../../../config/database');
+const { createSqlModel } = require('../../compartido/crud/sql-model');
+const base = createSqlModel({ table: 'inventario', primaryKey: 'id_producto', fields: ['id_categoria','nombre','stock','precio_unitario'], searchFields: ['nombre'] });
 
-exports.findAll = async () => {
-  // TODO: Implementar SELECT * FROM inventario
-  return [];
-};
-
-exports.findById = async (id) => {
-  // TODO: Implementar SELECT * FROM inventario WHERE id = ?
-  return null;
-};
-
-exports.create = async (data) => {
-  // TODO: Implementar INSERT INTO inventario
-  return data;
-};
-
-exports.update = async (id, data) => {
-  // TODO: Implementar UPDATE inventario SET ? WHERE id = ?
-  return { id, ...data };
-};
-
-exports.remove = async (id) => {
-  // TODO: Implementar DELETE FROM inventario WHERE id = ?
-  return { id };
+module.exports = {
+  ...base,
+  async create(data) {
+    const price = Number(data?.precio_unitario);
+    if (!Number.isFinite(price) || price < 0) throw Object.assign(new Error('El precio unitario debe ser no negativo'), { statusCode: 400 });
+    return base.create({ ...data, stock: 0 });
+  },
+  async update(id, data) {
+    const { stock, ...safe } = data || {};
+    if (safe.precio_unitario !== undefined && (!Number.isFinite(Number(safe.precio_unitario)) || Number(safe.precio_unitario) < 0)) {
+      throw Object.assign(new Error('El precio unitario debe ser no negativo'), { statusCode: 400 });
+    }
+    return base.update(id, safe);
+  },
 };

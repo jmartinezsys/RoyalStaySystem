@@ -1,26 +1,16 @@
-const { query, transaction } = require('../../../config/database');
+const { createSqlModel } = require('../../compartido/crud/sql-model');
+const base = createSqlModel({ table: 'salon', primaryKey: 'id_salon', fields: ['id_salon','capacidad','estado','descripcion'], searchFields: ['estado','descripcion'] });
 
-exports.findAll = async () => {
-  // TODO: Implementar SELECT * FROM salones
-  return [];
-};
-
-exports.findById = async (id) => {
-  // TODO: Implementar SELECT * FROM salones WHERE id = ?
-  return null;
-};
-
-exports.create = async (data) => {
-  // TODO: Implementar INSERT INTO salones
-  return data;
-};
-
-exports.update = async (id, data) => {
-  // TODO: Implementar UPDATE salones SET ? WHERE id = ?
-  return { id, ...data };
-};
-
-exports.remove = async (id) => {
-  // TODO: Implementar DELETE FROM salones WHERE id = ?
-  return { id };
+module.exports = {
+  ...base,
+  async create(data) {
+    if (!['Disponible','En mantenimiento'].includes(data?.estado || 'Disponible')) {
+      throw Object.assign(new Error('El estado de ocupación se controla mediante reservas de salón'), { statusCode: 400 });
+    }
+    return base.create({ ...data, estado: data.estado || 'Disponible' });
+  },
+  async update(id, data) {
+    const { estado, ...safe } = data || {};
+    return base.update(id, safe);
+  },
 };

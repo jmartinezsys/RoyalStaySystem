@@ -1,126 +1,57 @@
-// Cliente HTTP base para la API de RoyalStaySystem.
-// Sin dependencias: usa fetch del navegador.
-// La URL base se puede configurar via window.__API_BASE__ o localStorage.
+(() => {
+  const configuredBase = document.querySelector('meta[name="api-base"]')?.content?.trim();
+  const base = (window.__API_BASE__ || configuredBase || `${location.origin}/api`).replace(/\/$/, '');
+  const tokenKey = 'royalstay_token';
+  const userKey = 'royalstay_user';
 
-function getApiBaseUrl() {
-  if (typeof window !== 'undefined') {
-    if (window.__API_BASE__) return window.__API_BASE__.replace(/\/$/, '');
-    const stored = localStorage.getItem('api_base_url');
-    if (stored) return stored.replace(/\/$/, '');
+  async function request(path, options = {}) {
+    const headers = { Accept: 'application/json', ...(options.body ? { 'Content-Type': 'application/json' } : {}), ...(options.headers || {}) };
+    const token = sessionStorage.getItem(tokenKey);
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const response = await fetch(`${base}${path}`, { ...options, headers });
+    const body = await response.json().catch(() => ({}));
+    if (response.status === 401) {
+      sessionStorage.removeItem(tokenKey);
+      sessionStorage.removeItem(userKey);
+      window.dispatchEvent(new Event('royalstay:unauthorized'));
+    }
+    if (!response.ok) throw new Error(body.message || `Error HTTP ${response.status}`);
+    return body;
   }
-  return 'http://localhost:3000/api';
-}
 
-function getAuthToken() {
-  if (typeof window !== 'undefined') {
-    return localStorage.getItem('auth_token');
-  }
-  return null;
-}
-
-async function apiRequest(path, options = {}) {
-  const baseUrl = getApiBaseUrl();
-  const headers = {
-    'Content-Type': 'application/json',
-    ...(options.headers || {}),
+  const queryString = (params) => {
+    const query = new URLSearchParams();
+    Object.entries(params || {}).forEach(([key, value]) => {
+      if (value !== undefined && value !== null && value !== '') query.set(key, value);
+    });
+    return query.size ? `?${query}` : '';
   };
-  const token = getAuthToken();
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
 
-  const response = await fetch(`${baseUrl}${path}`, {
-    headers,
-    ...options,
-  });
-
-  const body = await response.json().catch(() => ({}));
-  if (!response.ok) {
-    if (response.status === 401 || response.status === 403) {
-      clearAuth();
-      if (typeof window !== 'undefined' && !window.location.pathname.endsWith('/login.html')) {
-        window.location.href = 'login.html';
-      }
-    }
-    throw new Error(body.message || `Error HTTP ${response.status}`);
-  }
-  return body;
-}
-
-function setAuth(token, user) {
-  if (typeof window !== 'undefined') {
-    localStorage.setItem('auth_token', token);
-    localStorage.setItem('auth_user', JSON.stringify(user));
-  }
-}
-
-function clearAuth() {
-  if (typeof window !== 'undefined') {
-    localStorage.removeItem('auth_token');
-    localStorage.removeItem('auth_user');
-  }
-}
-
-function getCurrentUser() {
-  if (typeof window !== 'undefined') {
-    const stored = localStorage.getItem('auth_user');
-    if (stored) {
-      try {
-        return JSON.parse(stored);
-      } catch {
-        return null;
-      }
-    }
-  }
-  return null;
-}
-
-function setApiStatus(ok) {
-  const badge = document.getElementById('api-status');
-  if (!badge) return;
-  badge.textContent = ok ? 'API en linea' : 'API no disponible';
-  badge.className = ok ? 'badge badge-ok' : 'badge badge-error';
-}
-
-function requireAuth() {
-  const user = getCurrentUser();
-  if (!user) {
-    if (typeof window !== 'undefined' && !window.location.pathname.endsWith('/login.html')) {
-      window.location.href = 'login.html';
-    }
-    return null;
-  }
-  return user;
-}
-
-const api = {
-  list: (modulo) => apiRequest(`/${modulo}`),
-  get: (modulo, id) => apiRequest(`/${modulo}/${id}`),
-  create: (modulo, data) =>
-    apiRequest(`/${modulo}`, { method: 'POST', body: JSON.stringify(data) }),
-  update: (modulo, id, data) =>
-    apiRequest(`/${modulo}/${id}`, { method: 'PUT', body: JSON.stringify(data) }),
-  remove: (modulo, id) => apiRequest(`/${modulo}/${id}`, { method: 'DELETE' }),
-  health: async () => {
-    const baseUrl = getApiBaseUrl().replace(/\/api$/, '');
-    const response = await fetch(`${baseUrl}/`);
-    return response.json();
-  },
-  auth: {
-    login: async (username, password) => {
-      const baseUrl = getApiBaseUrl().replace(/\/api$/, '');
-      const response = await fetch(`${baseUrl}/api/auth/login`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password }),
-      });
-      const body = await response.json().catch(() => ({}));
-      if (!response.ok) {
-        throw new Error(body.message || 'Credenciales invalidas');
-      }
-      return body;
+  window.api = {
+    request,
+    async login(username, password) {
+      const result = await request('/auth/login', { method: 'POST', body: JSON.stringify({ username, password }) });
+      sessionStorage.setItem(tokenKey, result.data.token);
+      sessionStorage.setItem(userKey, JSON.stringify(result.data.user));
+      return result.data.user;
     },
-    logout: () => clearAuth(),
-    me: () => getCurrentUser(),
-  },
-};
+    logout() { sessionStorage.removeItem(tokenKey); sessionStorage.removeItem(userKey); },
+    user() { try { return JSON.parse(sessionStorage.getItem(userKey) || 'null'); } catch { return null; } },
+    async list(resource, params = {}) { return request(`/${resource}${queryString(params)}`); },
+    async get(resource, id) { return request(`/${resource}/${encodeURIComponent(id)}`); },
+    async create(resource, data) { return request(`/${resource}`, { method: 'POST', body: JSON.stringify(data) }); },
+    async update(resource, id, data) { return request(`/${resource}/${encodeURIComponent(id)}`, { method: 'PUT', body: JSON.stringify(data) }); },
+    async remove(resource, id) { return request(`/${resource}/${encodeURIComponent(id)}`, { method: 'DELETE' }); },
+    async catalogs() { return (await request('/catalogos')).data; },
+    async rolePermissions(id) { return (await request(`/seguridad/roles/${id}/permisos`)).data; },
+    async cargoRoles() { return (await request('/seguridad/cargos-roles')).data; },
+    async availability(entrada, salida) { return request(`/reservas/disponibilidad${queryString({ entrada, salida })}`); },
+    async salonAvailability(entrada, salida) { return request(`/reservas/disponibilidad-salones${queryString({ entrada, salida })}`); },
+    async checkin(id) { return request(`/reservas/${id}/checkin`, { method: 'POST', body: '{}' }); },
+    async checkout(id) { return request(`/reservas/${id}/checkout`, { method: 'POST', body: '{}' }); },
+    async invoice(id_reserva, metodo_pago) { return request('/facturacion', { method: 'POST', body: JSON.stringify({ id_reserva, metodo_pago }) }); },
+    async inventoryMovement(id_producto, tipo, cantidad) { return request('/inventario/movimientos', { method: 'POST', body: JSON.stringify({ id_producto, tipo, cantidad }) }); },
+    async dashboard() { return (await request('/dashboard')).data; },
+    async health() { return request('/health'); },
+  };
+})();

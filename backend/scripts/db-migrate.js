@@ -1,12 +1,9 @@
-// Crea el esquema de la base de datos a partir de database/scripts/database.sql
-// (21 tablas, restricciones y el trigger tg_actualizar_stock).
-// Uso: npm run db:migrate [-- --fresh]   (--fresh reconstruye la BD desde cero)
-
-const { runSqlFile, dropDatabaseIfFresh } = require('./sql-runner');
+// Aplica el esquema inicial y migraciones versionadas sin borrar datos.
+// --fresh solo se permite de forma explícita en entornos no productivos.
+const { migrate } = require('./migration-runner');
 
 async function main() {
-  await dropDatabaseIfFresh(process.argv.slice(2));
-  await runSqlFile('database/scripts/database.sql', 'db:migrate');
+  await migrate({ fresh: process.argv.includes('--fresh') });
 }
 
 main().catch((error) => {

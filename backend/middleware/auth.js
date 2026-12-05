@@ -1,42 +1,39 @@
 const jwt = require('jsonwebtoken');
-const { query } = require('../config/database');
 
-const JWT_SECRET = process.env.JWT_SECRET;
-
-async function authenticateToken(req, res, next) {
-  const authHeader = req.headers['authorization'];
-  const token = authHeader && authHeader.split(' ')[1];
-
-  if (!token) {
-    return res.status(401).json({ message: 'Token de acceso requerido' });
+function authenticateToken(req, res, next) {
+  const header = req.get('authorization') || '';
+  const match = header.match(/^Bearer\s+(.+)$/i);
+  if (!match) return res.status(401).json({ success: false, message: 'Token de acceso requerido' });
+  const secret = process.env.JWT_SECRET;
+  if (!secret || secret.length < 32) {
+    return res.status(503).json({ success: false, message: 'La autenticación no está configurada; define JWT_SECRET (mínimo 32 caracteres)' });
   }
-
   try {
-    const decoded = jwt.verify(token, JWT_SECRET);
-    const user = await query(
-      'SELECT id_usuario, id_empleado, username FROM usuario WHERE id_usuario = ?',
-      [decoded.id],
-    );
-    if (!user || user.length === 0) {
-      return res.status(403).json({ message: 'Usuario no válido' });
-    }
-    req.user = user[0];
+    req.user = jwt.verify(match[1], secret, { algorithms: ['HS256'] });
     next();
-  } catch (error) {
-    return res.status(403).json({ message: 'Token inválido o expirado' });
+  } catch {
+    return res.status(401).json({ success: false, message: 'Token inválido o expirado' });
   }
 }
 
-function authorizeRoles(...roles) {
+function authorizePermission(resource, action) {
   return (req, res, next) => {
-    if (!req.user || !req.user.role) {
-      return res.status(403).json({ message: 'Sin permisos suficientes' });
-    }
-    if (!roles.includes(req.user.role)) {
-      return res.status(403).json({ message: 'Acceso denegado' });
-    }
-    next();
+    const permissions = req.user?.permissions || [];
+    if (permissions.includes(`${resource}:${action}`)) return next();
+    return res.status(403).json({ success: false, message: 'No tienes permiso para esta operación' });
   };
 }
 
-module.exports = { authenticateToken, authorizeRoles };
+function actionForMethod(method) {
+  if (method === 'GET' || method === 'HEAD') return 'read';
+  if (method === 'POST') return 'create';
+  if (method === 'PUT' || method === 'PATCH') return 'update';
+  if (method === 'DELETE') return 'delete';
+  return 'read';
+}
+
+function protect(resource) {
+  return [authenticateToken, (req, res, next) => authorizePermission(resource, actionForMethod(req.method))(req, res, next)];
+}
+
+module.exports = { authenticateToken, authorizePermission, protect, actionForMethod };

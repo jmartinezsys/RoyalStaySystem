@@ -137,4 +137,4 @@ async function dropDatabaseIfFresh(argv) {
   }
 }
 
-module.exports = { runSqlFile, dropDatabaseIfFresh };
+module.exports = { runSqlFile, dropDatabaseIfFresh, splitStatements };

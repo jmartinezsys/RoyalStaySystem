@@ -1,26 +1,14 @@
-const { query, transaction } = require('../../../config/database');
+const { createSqlModel } = require('../../compartido/crud/sql-model');
+const base = createSqlModel({ table: 'servicio', primaryKey: 'id_servicio', fields: ['id_categoria','nombre','precio','descripcion'], searchFields: ['nombre','descripcion'] });
 
-exports.findAll = async () => {
-  // TODO: Implementar SELECT * FROM servicios
-  return [];
-};
+function validate(data) {
+  if (!Number.isFinite(Number(data?.precio)) || Number(data.precio) < 0) {
+    throw Object.assign(new Error('El precio del servicio debe ser no negativo'), { statusCode: 400 });
+  }
+}
 
-exports.findById = async (id) => {
-  // TODO: Implementar SELECT * FROM servicios WHERE id = ?
-  return null;
-};
-
-exports.create = async (data) => {
-  // TODO: Implementar INSERT INTO servicios
-  return data;
-};
-
-exports.update = async (id, data) => {
-  // TODO: Implementar UPDATE servicios SET ? WHERE id = ?
-  return { id, ...data };
-};
-
-exports.remove = async (id) => {
-  // TODO: Implementar DELETE FROM servicios WHERE id = ?
-  return { id };
+module.exports = {
+  ...base,
+  async create(data) { validate(data); return base.create(data); },
+  async update(id, data) { if (data?.precio !== undefined) validate(data); return base.update(id, data); },
 };

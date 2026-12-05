@@ -1,26 +1,8 @@
-const { query, transaction } = require('../../../config/database');
+const { createSqlModel } = require('../../compartido/crud/sql-model');
 
-exports.findAll = async () => {
-  // TODO: Implementar SELECT * FROM clientes
-  return [];
-};
-
-exports.findById = async (id) => {
-  // TODO: Implementar SELECT * FROM clientes WHERE id = ?
-  return null;
-};
-
-exports.create = async (data) => {
-  // TODO: Implementar INSERT INTO clientes
-  return data;
-};
-
-exports.update = async (id, data) => {
-  // TODO: Implementar UPDATE clientes SET ? WHERE id = ?
-  return { id, ...data };
-};
-
-exports.remove = async (id) => {
-  // TODO: Implementar DELETE FROM clientes WHERE id = ?
-  return { id };
-};
+module.exports = createSqlModel({
+  table: 'cliente',
+  primaryKey: 'id_cliente',
+  fields: 'id_tipo_documento numero_documento nombres_c apellidos_c sexo_c telefono_c email_c direccion_c nacionalidad'.split(' '),
+  searchFields: 'numero_documento nombres_c apellidos_c email_c telefono_c'.split(' '),
+});

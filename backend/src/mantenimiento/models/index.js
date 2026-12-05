@@ -1,26 +1,13 @@
-const { query, transaction } = require('../../../config/database');
+const { createSqlModel } = require('../../compartido/crud/sql-model');
+const base = createSqlModel({ table: 'mantenimiento', primaryKey: 'id_mantenimiento', fields: ['id_habitacion','id_salon','id_tipo','id_empleado','descripcion','fecha_reporte','fecha_solucion','estado'], searchFields: ['descripcion','estado'] });
 
-exports.findAll = async () => {
-  // TODO: Implementar SELECT * FROM mantenimiento
-  return [];
-};
+function validate(data) {
+  const room = data?.id_habitacion !== undefined && data.id_habitacion !== null && data.id_habitacion !== '';
+  const salon = data?.id_salon !== undefined && data.id_salon !== null && data.id_salon !== '';
+  if (room === salon) throw Object.assign(new Error('Selecciona exactamente una habitación o un salón para la incidencia'), { statusCode: 400 });
+}
 
-exports.findById = async (id) => {
-  // TODO: Implementar SELECT * FROM mantenimiento WHERE id = ?
-  return null;
-};
-
-exports.create = async (data) => {
-  // TODO: Implementar INSERT INTO mantenimiento
-  return data;
-};
-
-exports.update = async (id, data) => {
-  // TODO: Implementar UPDATE mantenimiento SET ? WHERE id = ?
-  return { id, ...data };
-};
-
-exports.remove = async (id) => {
-  // TODO: Implementar DELETE FROM mantenimiento WHERE id = ?
-  return { id };
-};
+module.exports = { ...base, async create(data) { validate(data); return base.create(data); }, async update(id, data) {
+  if (data?.id_habitacion !== undefined || data?.id_salon !== undefined) validate(data);
+  return base.update(id, data);
+} };

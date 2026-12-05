@@ -1,58 +1,26 @@
-# Frontend - RoyalStaySystem
+# Frontend RoyalStaySystem
 
-Interfaz web del sistema de gestion hotelera. Esqueleto estatico en **HTML + CSS + JavaScript** sin framework, que consume la API del backend.
+Panel de operación hotelera en HTML, CSS y JavaScript nativo. No requiere build ni guarda datos de negocio localmente.
+
+## Ejecución
+
+Con la API y la base de datos en marcha, abre `http://localhost:3000/app`. El mismo origen sirve el panel y `/api`; esto evita configuración CORS para el uso habitual.
+
+Para servirlo en otro origen, configura `CORS_ORIGINS` en `backend/.env` con el origen exacto del frontend y coloca la URL completa de la API en `<meta name="api-base" content="https://api.example.com/api">` de `public/index.html`. No se habilitan orígenes cruzados por defecto.
+
+## Uso
+
+Inicia sesión con un usuario de la tabla `usuario`; los permisos se cargan a partir del rol/cargo. El token se guarda en `sessionStorage`, se envía como Bearer y se elimina al cerrar sesión o recibir 401. No existe un modo demo.
+
+El panel cubre clientes, personal, habitaciones, salones, reservas, servicios, inventario, mantenimiento, facturación, usuarios, reportes y configuración según los permisos del usuario. Reservas exponen check-in, check-out y cancelación; las facturas se emiten al cerrar la estadía.
 
 ## Estructura
 
-```
-frontend/
-├── public/
-│   ├── index.html        # Panel principal con los 14 modulos (requiere login)
-│   ├── login.html        # Pagina de autenticacion (obtiene JWT)
-│   └── clientes.html     # Demo del modulo clientes (listar + crear, requiere login)
-├── src/
-│   ├── js/
-│   │   ├── api.js        # Cliente HTTP (fetch) con auth JWT y API base configurable
-│   │   ├── app.js        # Logica del panel principal
-│   │   └── clientes.js   # Logica de la demo de clientes
-│   └── css/
-│       └── styles.css    # Estilos del panel
-└── README.md
+```text
+public/index.html     Shell y formulario de acceso
+src/js/api.js         Cliente HTTP autenticado
+src/js/app.js         Vistas, formularios, permisos y flujos del panel
+src/css/styles.css    Diseño adaptable
 ```
 
-## Ejecucion
-
-No requiere instalacion ni compilacion. Con el backend en marcha (`npm run dev` en `backend/`):
-
-Opcion 1 — abrir directamente en el navegador (requiere servidor para CORS):
-
-```bash
-cd frontend
-npx serve public
-```
-
-Opcion 2 — servir con cualquier servidor estatico (Python, VS Code Live Server, etc.):
-
-```bash
-cd frontend/public
-python -m http.server 8080
-```
-
-## Autenticacion
-
-- Al abrir `index.html` o `clientes.html`, si no hay token JWT valido, redirige a `login.html`.
-- `login.html` envia `POST /api/auth/login` con `username` y `password`.
-- El token se guarda en `localStorage` y se adjunta automaticamente en `Authorization: Bearer <token>`.
-- El boton "Cerrar sesion" en el panel limpia el token y vuelve al login.
-
-## Configuracion de la API
-
-La URL base se puede configurar de tres formas (prioridad descendente):
-
-1. `window.__API_BASE__` inyectada en el HTML (ej. `<script>window.__API_BASE__='http://localhost:3000/api'</script>`)
-2. `localStorage.setItem('api_base_url', 'http://otro-host:3000/api')`
-3. Por defecto: `http://localhost:3000/api`
-
-## Decision tecnologica
-
-El frontend se mantiene sin framework de forma intencional (ver `docs/arquitectura/backend-frontend.md`): el esqueleto es ejecutable desde el dia uno y la eleccion de React, Vue, Angular u otro queda abierta para cuando el proyecto lo requiera.
+Contrato, rutas y respuestas: [documentación de API](../docs/api/documentacion-api.md).

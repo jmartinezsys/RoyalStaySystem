@@ -1,56 +1,34 @@
 # Backend - RoyalStaySystem
 
-API REST del sistema de gestion hotelera construida con **Node.js + Express + MySQL**.
+API REST de RoyalStaySystem. Usa Express y un pool MySQL `mysql2/promise`; el esquema base y sus migraciones viven en `../database/`.
 
-## Estructura
+## Ejecutar
 
-```
-backend/
-├── src/                    # 14 modulos del negocio
-│   └── {modulo}/
-│       ├── routes/         # Definicion de endpoints (usa la fabrica crud)
-│       ├── controllers/    # Manejo HTTP (usa la fabrica crud)
-│       ├── models/         # Acceso a datos (pendiente de implementar por modulo)
-│       ├── services/       # Logica de negocio (usa la fabrica crud)
-│       └── compartido/crud # Fabrica createRouter/createController/createService
-├── config/                 # Pool MySQL: connectDB(), query(), transaction()
-├── middleware/             # auth (JWT) y manejo de errores
-├── routes/                 # Montaje global de /api/{modulo}
-├── scripts/                # db-migrate y db-seed (ejecutan los SQL de database/)
-├── tests/                  # unit, integration y e2e (81 pruebas)
-├── server.js               # Punto de entrada (conecta BD y escucha)
-├── app.js                  # Aplicacion Express (GET / de salud + /api)
-└── package.json
-```
-
-Patron por modulo: `Routes -> Controller -> Service -> Model -> Database`.
-
-## Ejecucion
+Desde esta carpeta:
 
 ```bash
-cd backend
-npm install
-cp .env.example .env   # completar DB_PASSWORD y JWT_SECRET
-npm run db:migrate     # crea el esquema (agregar -- --fresh para reconstruir)
-npm run db:seed         # carga los datos de prueba
-npm run dev             # desarrollo con recarga (http://localhost:3000)
+npm ci
+cp .env.example .env
+npm run db:migrate
+npm run db:seed
+npm run dev
 ```
 
-## Scripts
+Configura las variables `DB_*` y `JWT_SECRET` (mínimo 32 caracteres). El panel se sirve desde `http://localhost:3000/app`.
 
-| Script                            | Descripcion                                    |
-| --------------------------------- | ---------------------------------------------- |
-| `npm start`                       | Servidor en produccion                         |
-| `npm run dev`                     | Desarrollo con recarga automatica              |
-| `npm test`                        | Toda la suite (unit + integration + e2e)       |
-| `npm run test:coverage`           | Tests con reporte de cobertura                 |
-| `npm run lint`                    | ESLint                                         |
-| `npm run build`                   | Valida que la app carga correctamente          |
-| `npm run db:migrate [-- --fresh]` | Ejecuta `database/scripts/database.sql`        |
-| `npm run db:seed`                 | Ejecuta `database/seeds/PoblarBD_database.sql` |
-| `npm run ci`                      | Pipeline local: lint + cobertura + build       |
+## Persistencia y migraciones
 
-## Endpoints
+Los modelos usan SQL parametrizado y allowlists de columnas. Las listas tienen paginación (`limit` máximo 200). Las operaciones de reserva, estadía, inventario y factura usan transacciones. `db:migrate` aplica versiones pendientes y no elimina datos. `db:seed` se ejecuta una vez y evita duplicar un conjunto de datos existente.
 
-Salud: `GET /`. Recursos: `/api/{modulo}` con GET, GET /:id, POST, PUT, DELETE.
-Detalle en `docs/api/documentacion-api.md`.
+`npm run db:migrate -- --fresh` reconstruye la base de datos y borra sus datos; solo funciona fuera de `NODE_ENV=production`. No se usa en el arranque normal.
+
+## Pruebas y calidad
+
+```bash
+npm test
+npm run lint
+npm run format:check
+npm run build
+```
+
+La API detallada y su matriz de permisos están en [documentación API](../docs/api/documentacion-api.md). El usuario gerente inicial se crea según la [guía de instalación](../docs/manual/guia-instalacion.md#crear-el-primer-administrador).

@@ -1,195 +1,61 @@
-# Documentacion de la API
+# API RoyalStaySystem
 
-Especificacion de la API REST de RoyalStaySystem, construida sobre Node.js, Express y MySQL, con autenticacion por tokens JWT.
+API REST Node.js + Express que persiste la operación en MySQL (`bd_hotel_system_pms`). Los endpoints de negocio requieren JWT y permisos; el modo demo local ya no forma parte del panel.
 
-> Estado: los modulos estan definidos con rutas, controladores y servicios listos (patron CRUD compartido). Los modelos SQL se implementan de forma incremental.
+## Convenciones
 
-## Tabla de Contenidos
+- Base local: `http://localhost:3000/api`.
+- JSON UTF-8. Respuesta de colección: `{ "success": true, "data": [], "meta": { "total": 0, "page": 1, "limit": 50 } }`.
+- Las colecciones admiten `page`, `limit` (máximo 200), `q`, `sort` (campos permitidos) y `order=asc|desc` donde aplica.
+- IDs y nombres de campos corresponden al esquema de `database/scripts/database.sql`.
+- Errores SQL por datos inválidos se devuelven como 400; conflicto de negocio como 409; JWT ausente o inválido como 401; falta de permiso como 403.
 
-- [Convenciones Generales](#convenciones-generales)
-- [Autenticacion](#autenticacion)
-- [Respuestas](#respuestas)
-- [Endpoints por Modulo](#endpoints-por-modulo)
-- [Ejemplos](#ejemplos)
+## Autenticación
 
----
+`POST /auth/login` recibe `{ "username": "...", "password": "..." }`. Devuelve un JWT de acceso y perfil con permisos. El panel guarda el token en `sessionStorage` y lo envía como `Authorization: Bearer <token>`. La duración se configura con `JWT_EXPIRES_IN` (15 minutos por defecto).
 
-## Convenciones Generales
+`GET /auth/me` devuelve el perfil del token. `JWT_SECRET` debe configurarse con al menos 32 caracteres aleatorios. Las contraseñas de `usuario.password` se verifican con bcrypt; los valores de ejemplo antiguos del seed son marcadores y no permiten iniciar sesión.
 
-- **Base URL**: `http://localhost:3000/api`
-- **Formato de datos**: JSON.
-- **Recursos en plural**: `/clientes`, `/reservas`, `/habitaciones`.
-- **Identificadores**: numericos, expuestos en la URL (`/clientes/1`).
-- **Versionado**: prefijo `/v1` reservado para futuras versiones.
+## Rutas
 
-### Metodos HTTP
+| Método | Ruta | Función |
+|---|---|---|
+| GET | `/health` | Estado de API, sin acceso a datos personales |
+| GET | `/dashboard` | Indicadores de operación para usuarios autenticados; ingresos solo si tienen permiso de facturación |
+| GET | `/catalogos` | Tipos de documento, cargos, categorías y tipos de mantenimiento |
+| GET/POST | `/clientes` | Listar y crear clientes |
+| GET/PUT/DELETE | `/clientes/:id` | Consultar, actualizar y eliminar clientes |
+| GET/POST/PUT/DELETE | `/personal`, `/habitaciones`, `/salones`, `/servicios`, `/inventario`, `/mantenimiento`, `/seguridad`, `/configuracion` | CRUD según permisos y campos del esquema |
+| GET/POST/PUT/DELETE | `/reservas` | Consultar y crear reservas; las fechas, habitación y disponibilidad se validan en transacción |
+| GET | `/reservas/disponibilidad?entrada=...&salida=...` | Habitaciones sin conflicto para el intervalo |
+| POST | `/reservas/:id/checkin` | Abrir estadía y cambiar estados de reserva/habitación en transacción |
+| POST | `/reservas/:id/checkout` | Finalizar estadía y liberar habitaciones en transacción |
+| POST | `/reservas/:id/cancel` | Cancelar reserva pendiente o confirmada |
+| POST | `/reservas/:id/consumos` | Registrar servicio o producto durante una estadía; el producto genera movimiento de salida |
+| POST | `/inventario/movimientos` | Registrar entrada/salida; MySQL actualiza stock mediante trigger |
+| GET | `/inventario/movimientos` | Historial paginado de movimientos |
+| GET/POST/GET | `/facturacion`, `/facturacion/:id` | Consultar facturas y emitir una factura para reserva finalizada |
+| GET | `/reportes`, `/reportes/:id` | Reportes agregados de solo lectura |
+| GET | `/auditoria`, `/auditoria/:id` | Eventos de auditoría paginados |
+| GET/PUT | `/configuracion`, `/configuracion/:clave` | Consultar y actualizar configuración, incluida `impuesto_porcentaje` |
 
-| Metodo | Uso |
-|--------|-----|
-| GET | Consultar recursos o colecciones |
-| POST | Crear recursos |
-| PUT / PATCH | Actualizar recursos |
-| DELETE | Eliminar recursos |
+Las rutas CRUD no sustituyen los flujos de negocio: las reservas se cancelan con `/cancel`, se finalizan con check-out y las facturas emitidas son inmutables.
 
----
+## Permisos iniciales
 
-## Autenticacion
+Las migraciones crean roles y permisos explícitos y relacionan cargos existentes: Gerente → administración; Recepcionista → clientes, reservas, estadías y lectura de habitaciones/servicios; Contador → facturación e informes financieros; Mantenimiento → incidencias y consultas operativas. Los demás cargos quedan sin permisos de módulos hasta que administración les asigne un rol. La autorización se incluye en el JWT y se actualiza al iniciar sesión nuevamente.
 
-El acceso a los endpoints protegidos requiere un token JWT validado por el middleware `backend/middleware/auth.js`.
+## Transacciones y consistencia
 
-### Middleware aplicado
+- Las reservas bloquean habitaciones y salones solicitados, verifican solapamientos y guardan cabecera/detalles antes de confirmar.
+- Check-in/check-out actualizan estadías, reservas y habitaciones de forma atómica.
+- Consumos de productos y movimientos de stock usan transacciones; no se permite stock negativo.
+- Facturación requiere reserva finalizada y sin factura existente. Los conceptos se toman de habitaciones, salones y consumos; subtotal e impuesto se calculan en servidor. El total es generado por MySQL.
 
-- `authenticateToken`: valida el token, carga el usuario y sus roles desde la tabla `usuario`.
-- `authorizeRoles(...roles)`: restringe el acceso segun el rol del empleado asociado.
+## Auditoría
 
-### Uso del token
+Se registran lecturas y escrituras de negocio, intentos de autenticación, ruta, código HTTP, usuario, campos/cambios y `X-Request-Id`. La escritura se encola en memoria y persiste asíncronamente en `auditoria_evento`. `GET /audit-status` (solo auditoría) expone pendientes y eventos descartados. Un cierre abrupto o una cola llena puede perder eventos que aún no alcanzaron MySQL; no se considera una bitácora durable estricta.
 
-Incluir el token en la cabecera de autorizacion:
+## Primer administrador
 
-```
-Authorization: Bearer <token>
-```
-
-Respuestas del middleware:
-
-| Respuesta | Codigo | Motivo |
-|-----------|--------|--------|
-| Token de acceso requerido | 401 | No se envio la cabecera de autorizacion |
-| Usuario no valido | 403 | El usuario no existe en la base de datos |
-| Token invalido o expirado | 403 | Firma JWT incorrecta o token vencido |
-| Acceso denegado | 403 | El rol no esta incluido en `authorizeRoles` |
-
-### Permisos por rol
-
-La autorizacion depende del cargo del empleado asociado al usuario. Por ejemplo, la facturacion requiere el rol de contabilidad o gerencia; el check-in y check-out se gestionan desde recepcion.
-
----
-
-## Respuestas
-
-### Respuesta exitosa
-
-```json
-{
-  "data": { }
-}
-```
-
-### Error de validacion
-
-Codigo HTTP `400`:
-
-```json
-{
-  "error": "mensaje de validacion"
-}
-```
-
-### No autorizado
-
-Codigo HTTP `401`: falta el token o es invalido.
-
-### Acceso denegado
-
-Codigo HTTP `403`: el usuario no tiene permisos para la operacion.
-
-### Recurso no encontrado
-
-Codigo HTTP `404`.
-
-### Error interno
-
-Codigo HTTP `500`.
-
----
-
-## Endpoints por Modulo
-
-Todos los modulos se montan bajo `/api` y exponen el CRUD estandar definido por el router compartido (`backend/src/compartido/crud/`):
-
-| Metodo | Ruta | Descripcion |
-|--------|------|-------------|
-| GET | /api/{modulo} | Listar recursos |
-| GET | /api/{modulo}/:id | Consultar un recurso |
-| POST | /api/{modulo} | Crear recurso |
-| PUT | /api/{modulo}/:id | Actualizar recurso |
-| DELETE | /api/{modulo}/:id | Eliminar recurso |
-
-### Modulos registrados
-
-El montaje global se define en `backend/routes/index.js`:
-
-| Modulo | Ruta | Descripcion |
-|--------|------|-------------|
-| clientes | /api/clientes | Gestion de clientes |
-| personal | /api/personal | Gestion de empleados |
-| seguridad | /api/seguridad | Usuarios, roles y autenticacion |
-| habitaciones | /api/habitaciones | Gestion de habitaciones |
-| salones | /api/salones | Gestion de salones y eventos |
-| reservas | /api/reservas | Reservas de alojamiento |
-| servicios | /api/servicios | Servicios ofrecidos |
-| inventario | /api/inventario | Productos en bodega |
-| mantenimiento | /api/mantenimiento | Solicitudes de mantenimiento |
-| facturacion | /api/facturacion | Facturas y cobros |
-| reportes | /api/reportes | Consultas y reportes operativos |
-| auditoria | /api/auditoria | Registro de auditoria |
-| configuracion | /api/configuracion | Parametros del sistema |
-| compartido | /api/compartido | Recursos compartidos |
-
-> La ruta base `GET /api` responde `404`; solo responden los modulos registrados (verificado en `backend/tests/e2e/api.test.js`). La raiz `GET /` expone el estado del servicio.
-
----
-
-## Ejemplos
-
-### Crear un cliente
-
-```
-POST /api/clientes
-Authorization: Bearer <token>
-Content-Type: application/json
-```
-
-```json
-{
-  "id_tipo_documento": 1,
-  "numero_documento": "10102020",
-  "nombres_c": "Juan David",
-  "apellidos_c": "Perez Ruiz",
-  "sexo_c": "M",
-  "telefono_c": "3109876534",
-  "direccion_c": "Calle 45 #12-30",
-  "nacionalidad": "Colombiana"
-}
-```
-
-### Crear una reserva
-
-```
-POST /api/reservas
-Authorization: Bearer <token>
-Content-Type: application/json
-```
-
-```json
-{
-  "id_cliente": 1,
-  "fecha_entrada": "2026-05-01T14:00:00",
-  "fecha_salida": "2026-05-05T12:00:00",
-  "habitaciones": [
-    { "id_habitacion": 101, "precio_noche": 150000 }
-  ]
-}
-```
-
-### Autenticacion (pendiente de implementar)
-
-> El endpoint `/api/auth/login` se implementara en el modulo `seguridad`. Mientras tanto, el middleware `authenticateToken` ya esta disponible y el token se genera firmando el `id_usuario` con `JWT_SECRET` (ver `.env.example`).
-
----
-
-## Vinculos Relacionados
-
-- [Guia de Instalacion](../manual/guia-instalacion.md)
-- [Diccionario de Datos](../er/diccionario-datos.md)
-- [README principal](../../README.md)
+Ver la [guía de instalación](../manual/guia-instalacion.md#crear-el-primer-administrador). Nunca se debe usar una contraseña en texto plano en SQL.

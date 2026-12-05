@@ -10,9 +10,9 @@ const pool = mysql.createPool({
   database: process.env.DB_NAME || 'bd_hotel_system_pms',
   port: process.env.DB_PORT || 3306,
   waitForConnections: true,
-  connectionLimit: 10,
-  queueLimit: 0,
-  multipleStatements: true,
+  connectionLimit: Number(process.env.DB_POOL_SIZE || 10),
+  queueLimit: Number(process.env.DB_QUEUE_LIMIT || 100),
+  multipleStatements: false,
   charset: 'utf8mb4',
   timezone: '-05:00', // America/Bogota (UTC-5 sin horario de verano)
 });

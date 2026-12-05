@@ -187,3 +187,20 @@ Esta actualizacion modifica solo documentacion. No cambia rutas de la API, model
 - [Guia de Instalacion](../manual/guia-instalacion.md): pasos de instalacion.
 - [Documentacion de la API](../api/documentacion-api.md): endpoints por modulo.
 - [Backend / Frontend](../arquitectura/backend-frontend.md): justificacion de la organizacion.
+
+---
+
+## 2026-12-02 - Panel hotelero y API conectados a MySQL
+
+### Implementación
+
+- Se conectaron los módulos del panel web a la API same-origin `/api`, con inicio de sesión JWT y navegación según permisos.
+- Se incorporaron consultas SQL parametrizadas, listas paginadas, catálogos y operaciones de clientes, personal, habitaciones, salones, reservas, estadías, servicios, inventario, mantenimiento, usuarios, facturas, configuración y auditoría.
+- Las reservas verifican disponibilidad y bloquean recursos dentro de transacciones; check-in/check-out controlan el estado operativo de habitaciones y reservas.
+- Movimientos de inventario bloquean el producto y el stock se actualiza con el trigger existente. La facturación compone sus conceptos desde habitaciones, salones y consumos, y usa la tasa configurable.
+- Se añadieron migraciones incrementales para roles, permisos, configuración, auditoría e índices. El inicio habitual de Docker ya no solicita un reinicio destructivo del esquema.
+- Se documentaron los endpoints y los límites de la bitácora asíncrona en memoria. Una caída abrupta o saturación puede descartar eventos aún no persistidos.
+
+### Verificación
+
+No se pudieron ejecutar las pruebas automatizadas ni el servidor en este entorno: la instrucción local exige prefijar los comandos de shell con `rtk`, pero el ejecutable `rtk` no está disponible. Los cambios sí fueron revisados mediante lectura de los archivos; la ejecución de migraciones requiere una instancia MySQL y credenciales configuradas.

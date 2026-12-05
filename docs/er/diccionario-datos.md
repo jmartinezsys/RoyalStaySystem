@@ -361,3 +361,18 @@ salon            1 - N   mantenimiento
 - [Datos Iniciales](datos-iniciales.md)
 - [Consultas SQL](../consultas-sql.md)
 - [README principal](../../README.md)
+
+## Tablas añadidas por migraciones de la API
+
+El archivo `database/scripts/database.sql` conserva el esquema base de 21 tablas. La migración `database/migrations/001_access_audit_settings.sql` agrega las siguientes tablas de plataforma; estas se crean de manera incremental por `npm run db:migrate` y no reemplazan las tablas del modelo hotelero.
+
+| Tabla | Uso | Campos principales |
+|---|---|---|
+| `rol` | Roles funcionales del sistema. | `id_rol`, `nombre`, `descripcion` |
+| `permiso` | Permisos por recurso y acción. | `id_permiso`, `recurso`, `accion` |
+| `rol_permiso` | Relación muchos a muchos entre roles y permisos. | `id_rol`, `id_permiso` |
+| `cargo_rol` | Roles asignados a cargos del personal. | `id_cargo`, `id_rol` |
+| `configuracion_sistema` | Parámetros operativos, incluida `impuesto_porcentaje`. | `clave`, `valor`, `actualizado_en` |
+| `auditoria_evento` | Eventos HTTP capturados por la API. | `id_evento`, `request_id`, usuario, acción, recurso, estado HTTP, cambios, fecha |
+
+La misma migración añade índices para consultas frecuentes y ajusta `reserva_salon.tiempo_uso` para redondear al alza las horas facturables. La bitácora HTTP se almacena en una cola asíncrona en memoria antes de insertarse; los eventos aún en cola pueden perderse ante caída abrupta del proceso. Consulta [arquitectura](../arquitectura/backend-frontend.md) para sus límites.

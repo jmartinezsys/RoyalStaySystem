@@ -1,26 +1,16 @@
-const { query, transaction } = require('../../../config/database');
+const { createSqlModel } = require('../../compartido/crud/sql-model');
+const base = createSqlModel({ table: 'habitacion', primaryKey: 'id_habitacion', fields: ['id_habitacion','tipo','capacidad','estado','descripcion'], searchFields: ['tipo','estado','descripcion'] });
 
-exports.findAll = async () => {
-  // TODO: Implementar SELECT * FROM habitaciones
-  return [];
-};
-
-exports.findById = async (id) => {
-  // TODO: Implementar SELECT * FROM habitaciones WHERE id = ?
-  return null;
-};
-
-exports.create = async (data) => {
-  // TODO: Implementar INSERT INTO habitaciones
-  return data;
-};
-
-exports.update = async (id, data) => {
-  // TODO: Implementar UPDATE habitaciones SET ? WHERE id = ?
-  return { id, ...data };
-};
-
-exports.remove = async (id) => {
-  // TODO: Implementar DELETE FROM habitaciones WHERE id = ?
-  return { id };
+module.exports = {
+  ...base,
+  async create(data) {
+    if (!['Disponible','En mantenimiento'].includes(data?.estado || 'Disponible')) {
+      throw Object.assign(new Error('El estado de ocupación se controla mediante reservas y estadías'), { statusCode: 400 });
+    }
+    return base.create({ ...data, estado: data.estado || 'Disponible' });
+  },
+  async update(id, data) {
+    const { estado, ...safe } = data || {};
+    return base.update(id, safe);
+  },
 };

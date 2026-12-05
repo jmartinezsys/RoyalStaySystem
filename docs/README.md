@@ -17,7 +17,7 @@ docs/
 ├── api/
 │   └── documentacion-api.md      # Endpoints, autenticacion y ejemplos de la API
 ├── er/
-│   ├── diccionario-datos.md      # Detalle de las 21 tablas y sus campos
+│   ├── diccionario-datos.md      # Esquema base y tablas de migraciones de plataforma
 │   └── datos-iniciales.md        # Catalogos y datos de prueba del sistema
 ├── manual/
 │   ├── guia-instalacion.md       # Instalacion del entorno y la base de datos
@@ -35,10 +35,10 @@ docs/
 
 | Documento | Descripcion |
 |-----------|-------------|
-| [Diccionario de Datos](er/diccionario-datos.md) | Descripcion detallada de las 21 tablas, sus campos, tipos, restricciones y relaciones |
+| [Diccionario de Datos](er/diccionario-datos.md) | Esquema hotelero base de 21 tablas y tablas adicionales de roles, configuración y auditoría |
 | [Datos Iniciales](er/datos-iniciales.md) | Catalogos de referencia y datos de prueba cargados en la base de datos |
 | [Consultas SQL](consultas-sql.md) | Catalogo de las 20 consultas del sistema organizadas por categoria |
-| [Scripts SQL](../database/) | Esquema (`scripts/database.sql`), datos semilla (`seeds/PoblarBD_database.sql`) y consultas (`consultas/ConsultasBD_database.sql`) |
+| [Scripts SQL](../database/) | Esquema base, migraciones incrementales (`migrations/`), datos semilla y consultas |
 
 ### Manuales
 
