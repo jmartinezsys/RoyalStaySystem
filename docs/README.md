@@ -12,6 +12,9 @@ docs/
 ├── consultas-sql.md              # Catalogo de consultas SQL del sistema
 ├── arquitectura/
 │   └── backend-frontend.md       # Justificacion de la separacion backend/frontend
+├── c4/
+│   ├── contexto.md               # Personas, alcance y contexto del sistema
+│   └── contenedores.md           # Panel, API, base de datos y sus relaciones
 ├── operacion/
 │   └── bitacora.md               # Registro de cambios, ejecuciones, pruebas y hallazgos
 ├── api/
@@ -33,44 +36,46 @@ docs/
 
 ### Base de Datos
 
-| Documento | Descripcion |
-|-----------|-------------|
+| Documento                                       | Descripcion                                                                                 |
+| ----------------------------------------------- | ------------------------------------------------------------------------------------------- |
 | [Diccionario de Datos](er/diccionario-datos.md) | Esquema hotelero base de 21 tablas y tablas adicionales de roles, configuración y auditoría |
-| [Datos Iniciales](er/datos-iniciales.md) | Catalogos de referencia y datos de prueba cargados en la base de datos |
-| [Consultas SQL](consultas-sql.md) | Catalogo de las 20 consultas del sistema organizadas por categoria |
-| [Scripts SQL](../database/) | Esquema base, migraciones incrementales (`migrations/`), datos semilla y consultas |
+| [Datos Iniciales](er/datos-iniciales.md)        | Catalogos de referencia y datos de prueba cargados en la base de datos                      |
+| [Consultas SQL](consultas-sql.md)               | Catalogo de las 20 consultas del sistema organizadas por categoria                          |
+| [Scripts SQL](../database/)                     | Esquema base, migraciones incrementales (`migrations/`), datos semilla y consultas          |
 
 ### Manuales
 
-| Documento | Descripcion |
-|-----------|-------------|
+| Documento                                         | Descripcion                                                                |
+| ------------------------------------------------- | -------------------------------------------------------------------------- |
 | [Guia de Instalacion](manual/guia-instalacion.md) | Requisitos previos, instalacion del entorno y creacion de la base de datos |
-| [Manual de Usuario](manual/manual-usuario.md) | Flujos de trabajo de cada rol en el sistema |
+| [Manual de Usuario](manual/manual-usuario.md)     | Flujos de trabajo de cada rol en el sistema                                |
 
 ### Arquitectura
 
-| Documento | Descripcion |
-|-----------|-------------|
+| Documento                                              | Descripcion                                                               |
+| ------------------------------------------------------ | ------------------------------------------------------------------------- |
 | [Backend / Frontend](arquitectura/backend-frontend.md) | Justificacion de la organizacion en `backend/`, `frontend/` y `database/` |
+| [C4 — Contexto del sistema](c4/contexto.md)            | Personas usuarias, alcance del PMS y relación con el personal del hotel   |
+| [C4 — Contenedores](c4/contenedores.md)                | Cliente web, API Express, MySQL y conexiones entre contenedores           |
 
 ### Operacion
 
-| Documento | Descripcion |
-|-----------|-------------|
+| Documento                                      | Descripcion                                                     |
+| ---------------------------------------------- | --------------------------------------------------------------- |
 | [Bitacora de Ejecucion](operacion/bitacora.md) | Registro de cambios, ejecuciones, pruebas y hallazgos por fecha |
 
 ### API
 
-| Documento | Descripcion |
-|-----------|-------------|
+| Documento                                           | Descripcion                                                      |
+| --------------------------------------------------- | ---------------------------------------------------------------- |
 | [Documentacion de la API](api/documentacion-api.md) | Endpoints, esquema de autenticacion JWT y convenciones de la API |
 
 ### Planificacion
 
-| Documento | Descripcion |
-|-----------|-------------|
-| [Alcance del Proyecto](planificacion/alcance.md) | Contexto, alcance, objetivos y usuarios del sistema |
-| [Convenciones](planificacion/convenciones.md) | Estandares tecnicos, nomenclatura, patron de codigo y API |
+| Documento                                        | Descripcion                                               |
+| ------------------------------------------------ | --------------------------------------------------------- |
+| [Alcance del Proyecto](planificacion/alcance.md) | Contexto, alcance, objetivos y usuarios del sistema       |
+| [Convenciones](planificacion/convenciones.md)    | Estandares tecnicos, nomenclatura, patron de codigo y API |
 
 ---
 

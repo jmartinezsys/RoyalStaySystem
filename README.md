@@ -11,7 +11,7 @@ RoyalStaySystem es un PMS (Property Management System) pensado para apoyar la op
 
 ## Índice
 
-- [Aplicación web](#aplicación-web)
+- [Visualizar el sistema](#visualizar-el-sistema)
 - [Problema y objetivos](#problema-y-objetivos)
 - [Qué hace el sistema](#qué-hace-el-sistema)
 - [Arquitectura](#arquitectura)
@@ -21,11 +21,13 @@ RoyalStaySystem es un PMS (Property Management System) pensado para apoyar la op
 - [Documentación](#documentación)
 - [Estado y límites conocidos](#estado-y-límites-conocidos)
 
-## Aplicación web
+## Visualizar el sistema
 
 **[Abrir el panel RoyalStaySystem](http://localhost:3000/app)**
 
 El enlace funciona cuando el backend está iniciado en el equipo local. No hay una URL pública de producción configurada en este repositorio. Para acceder, inicia la aplicación con los pasos de [Cómo ejecutar en local](#cómo-ejecutar-en-local) y entra con una cuenta de empleado creada en la base de datos.
+
+**Diagramas de arquitectura:** [contexto del sistema](docs/c4/contexto.md) · [contenedores](docs/c4/contenedores.md)
 
 La API también ofrece una comprobación de salud en [http://localhost:3000/api/health](http://localhost:3000/api/health). Las funciones de negocio requieren iniciar sesión.
 
@@ -144,6 +146,8 @@ docs/       guías de uso, API, arquitectura y modelo de datos
 - [Manual de usuario](docs/manual/manual-usuario.md)
 - [Documentación de la API](docs/api/documentacion-api.md)
 - [Arquitectura backend/frontend](docs/arquitectura/backend-frontend.md)
+- [C4 — Contexto del sistema](docs/c4/contexto.md)
+- [C4 — Contenedores](docs/c4/contenedores.md)
 - [Diccionario de datos](docs/er/diccionario-datos.md)
 - [Bitácora de ejecución](docs/operacion/bitacora.md)
 - [Índice de documentación](docs/README.md)
