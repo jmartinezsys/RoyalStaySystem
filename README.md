@@ -1,95 +1,120 @@
 # RoyalStaySystem
 
-> Sistema de gestión hotelera (PMS) con panel web, API REST y MySQL.
+> Plataforma de gestión hotelera para coordinar reservas, huéspedes, espacios y servicios desde un solo panel.
 
 [![CI](https://github.com/jmartinezsys/RoyalStaySystem/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/jmartinezsys/RoyalStaySystem/actions/workflows/ci.yml)
+![Node.js 24](https://img.shields.io/badge/Node.js-24-339933?logo=nodedotjs&logoColor=white)
+![MySQL 8](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
+![License MIT](https://img.shields.io/badge/Licencia-MIT-blue)
 
-RoyalStaySystem centraliza la operación diaria del hotel: huéspedes, habitaciones, salones,
-reservas, estadías, servicios, inventario, mantenimiento y facturación. El navegador usa la API;
-la aplicación no se conecta directamente a MySQL.
+RoyalStaySystem es un PMS (Property Management System) pensado para apoyar la operación diaria de un hotel. El panel web consume una API REST y esta API es la única capa que consulta o modifica la base de datos MySQL.
 
 ## Índice
 
-- [Qué ofrece el sistema](#qué-ofrece-el-sistema)
+- [Aplicación web](#aplicación-web)
+- [Problema y objetivos](#problema-y-objetivos)
+- [Qué hace el sistema](#qué-hace-el-sistema)
 - [Arquitectura](#arquitectura)
-- [Requisitos](#requisitos)
 - [Cómo ejecutar en local](#cómo-ejecutar-en-local)
-- [Crear el primer administrador](#crear-el-primer-administrador)
 - [Cómo probar](#cómo-probar)
-- [Pipeline](#pipeline)
 - [Estructura del repositorio](#estructura-del-repositorio)
 - [Documentación](#documentación)
 - [Estado y límites conocidos](#estado-y-límites-conocidos)
 
-## Qué ofrece el sistema
+## Aplicación web
 
-- Panel web adaptable, servido por el backend en `/app`.
-- Inicio de sesión JWT y permisos por rol asignados a cargos.
-- Gestión de clientes, personal, habitaciones, salones, servicios e inventario.
-- Reservas con validación transaccional de disponibilidad, check-in, check-out y cancelación.
-- Registro de consumos y movimientos de inventario con actualización de stock.
-- Facturación calculada desde las habitaciones, salones y consumos de una estadía terminada.
-- Configuración de la tasa de impuesto y consulta paginada de auditoría.
+**[Abrir el panel RoyalStaySystem](http://localhost:3000/app)**
+
+El enlace funciona cuando el backend está iniciado en el equipo local. No hay una URL pública de producción configurada en este repositorio. Para acceder, inicia la aplicación con los pasos de [Cómo ejecutar en local](#cómo-ejecutar-en-local) y entra con una cuenta de empleado creada en la base de datos.
+
+La API también ofrece una comprobación de salud en [http://localhost:3000/api/health](http://localhost:3000/api/health). Las funciones de negocio requieren iniciar sesión.
+
+## Problema y objetivos
+
+La operación de un hotel requiere coordinar huéspedes, habitaciones, espacios para eventos, personal, servicios, inventario y cobros. Mantener esos datos en registros separados dificulta revisar disponibilidad, atender una estadía y conocer los cargos asociados a una reserva.
+
+**Objetivo general:** reunir esas tareas en una aplicación conectada a una fuente de datos compartida.
+
+**Objetivos específicos:**
+
+- Consultar y mantener los datos de huéspedes y personal.
+- Administrar habitaciones y salones y comprobar su disponibilidad por fechas.
+- Registrar reservas, check-in, consumos y check-out con reglas transaccionales.
+- Controlar las existencias mediante movimientos de inventario.
+- Emitir facturas con una tasa de impuesto configurable.
+- Restringir cada operación según los permisos asignados al cargo del empleado.
+
+**Usuarios:** personal de recepción, administración, contabilidad y mantenimiento, según los roles configurados.
+
+## Qué hace el sistema
+
+| Área                      | Funciones                                                                                   |
+| ------------------------- | ------------------------------------------------------------------------------------------- |
+| Huéspedes y personal      | Consulta, creación y actualización de registros.                                            |
+| Habitaciones y salones    | Gestión del estado, consulta de disponibilidad y asociación con reservas.                   |
+| Reservas y estadías       | Creación con validación de conflictos, check-in, check-out y cancelación.                   |
+| Servicios e inventario    | Administración de servicios, productos, existencias y movimientos de entrada/salida.        |
+| Facturación               | Generación de facturas desde las habitaciones, salones y consumos de una estadía terminada. |
+| Seguridad                 | Inicio de sesión JWT, contraseñas con bcrypt y autorización por permisos.                   |
+| Configuración y auditoría | Tasa de impuesto configurable y consulta de eventos registrados por la API.                 |
+
+**Flujo habitual:** crear una reserva → verificar disponibilidad → recibir al huésped → registrar consumos → finalizar la estadía → emitir la factura.
 
 ## Arquitectura
 
-| Componente    | Tecnología                     | Responsabilidad                                          |
-| ------------- | ------------------------------ | -------------------------------------------------------- |
-| Panel         | HTML, CSS y JavaScript nativo  | Interfaz del personal y cliente HTTP de la API           |
-| API           | Node.js 24, Express y `mysql2` | Autenticación, permisos, reglas del hotel y persistencia |
-| Base de datos | MySQL 8                        | Esquema hotelero, restricciones y trigger de inventario  |
-| Migraciones   | SQL versionado                 | Roles, permisos, configuración, auditoría e índices      |
+```mermaid
+flowchart LR
+    Staff[Personal del hotel] --> Web[Panel web<br/>HTML, CSS y JavaScript]
+    Web -->|HTTP + JWT| API[API REST<br/>Node.js y Express]
+    API -->|mysql2| DB[(MySQL 8)]
+```
 
-El esquema base del proyecto tiene 21 tablas. La API añade tablas de plataforma mediante
-migraciones incrementales, sin reconstruir la base en los arranques normales. Para más detalles,
-consulta la [guía de arquitectura](docs/arquitectura/backend-frontend.md).
+| Componente    | Tecnología                     | Responsabilidad                                                                  |
+| ------------- | ------------------------------ | -------------------------------------------------------------------------------- |
+| Panel web     | HTML, CSS y JavaScript nativo  | Formularios, navegación por permisos y consumo de la API.                        |
+| Backend       | Node.js 24, Express y `mysql2` | Autenticación, reglas del hotel y operaciones SQL parametrizadas.                |
+| Base de datos | MySQL 8                        | Datos operativos, relaciones, restricciones y trigger de inventario.             |
+| Migraciones   | SQL versionado                 | Roles, permisos, configuración, auditoría e índices adicionales al esquema base. |
 
-## Requisitos
-
-- Node.js 24 y npm.
-- MySQL 8.0 para ejecutar el sistema completo.
-- Docker Compose opcional.
+El esquema SQL base contiene 21 tablas. Las migraciones agregan tablas de plataforma sin borrar ni reconstruir bases existentes durante el arranque normal. Revisa la [guía de arquitectura](docs/arquitectura/backend-frontend.md) y el [diccionario de datos](docs/er/diccionario-datos.md) para conocer el modelo.
 
 ## Cómo ejecutar en local
 
+**Requisitos:** Node.js 24, npm y MySQL 8.0. También puedes usar Docker Compose.
+
+1. Instala las dependencias y crea la configuración local:
+
+   ```powershell
+   Set-Location .\backend
+   npm ci
+   Copy-Item .env.example .env
+   ```
+
+2. Edita `backend/.env`. Configura `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` y `JWT_SECRET`; este último debe ser aleatorio y tener al menos 32 caracteres.
+
+3. Prepara la base e inicia la API:
+
+   ```powershell
+   npm run db:migrate
+   npm run db:seed
+   npm run dev
+   ```
+
+4. Abre el [panel web](http://localhost:3000/app) e inicia sesión con una cuenta de empleado válida.
+
+### Primer administrador
+
+La cuenta administradora se crea de forma local; no hay una contraseña compartida por defecto. Sigue el procedimiento de [crear el primer administrador](docs/manual/guia-instalacion.md#crear-el-primer-administrador). Las contraseñas tienen mínimo 12 caracteres y se guardan con bcrypt.
+
+### Ejecutar con Docker Compose
+
 Desde la raíz del repositorio:
-
-```powershell
-Set-Location .\backend
-npm ci
-Copy-Item .env.example .env
-```
-
-Edita `backend/.env` y configura las credenciales MySQL y `JWT_SECRET` con un valor aleatorio de al
-menos 32 caracteres. Luego ejecuta desde `backend/`:
-
-```powershell
-npm run db:migrate
-npm run db:seed
-npm run dev
-```
-
-Abre [http://localhost:3000/app](http://localhost:3000/app). La salud pública de la API está en
-`http://localhost:3000/api/health`.
-
-### Docker Compose
-
-Desde la raíz:
 
 ```powershell
 docker compose up --build
 ```
 
-Compose aplica migraciones incrementales y el seed de ejemplo solo cuando corresponde. El volumen
-de MySQL conserva los datos al reiniciar; el modo `--fresh`, que elimina la base seleccionada, solo
-se ejecuta de manera explícita para desarrollo o CI.
-
-## Crear el primer administrador
-
-El usuario inicial se crea localmente después de las migraciones. La herramienta documentada en la
-[guía de instalación](docs/manual/guia-instalacion.md#crear-el-primer-administrador) solicita una
-contraseña segura, la guarda con bcrypt y no la incluye en el repositorio. El usuario puede ser
-`jorgeamartinez@royalstaysystem.co`; se asocia al cargo Gerente.
+El panel queda en [http://localhost:3000/app](http://localhost:3000/app). Compose aplica migraciones incrementales y conserva la base en el volumen de MySQL al reiniciar.
 
 ## Cómo probar
 
@@ -102,30 +127,22 @@ npm run format:check
 npm run build
 ```
 
-Las pruebas de base de datos requieren una instancia MySQL de prueba configurada con variables
-`DB_*`. Nunca apuntes las pruebas que usan `--fresh` a una base con datos que quieras conservar.
-
-## Pipeline
-
-El workflow [CI/CD](.github/workflows/ci.yml) se ejecuta en pushes y pull requests a `main` y
-`develop`. Valida lint y formato, prepara MySQL, aplica migraciones, ejecuta pruebas, revisa
-dependencias y crea el artefacto de build. El workflow [Quality Gate](.github/workflows/quality-gate.yml)
-repite lint, pruebas, formato y build en pull requests.
+Las pruebas que usan la base de datos requieren una instancia MySQL de prueba configurada con variables `DB_*`. El comando `db:migrate -- --fresh` elimina la base indicada; úsalo solo en una base desechable.
 
 ## Estructura del repositorio
 
 ```text
-backend/    API, acceso MySQL, autenticación, migraciones y pruebas
-frontend/   panel web sin framework ni build de producción
-database/   esquema base, migraciones incrementales, datos semilla y consultas
-docs/       guía de instalación, API, arquitectura, operación y diccionario de datos
+backend/    API REST, autenticación, acceso MySQL, migraciones y pruebas
+frontend/   panel web y cliente JavaScript de la API
+database/   esquema base, migraciones incrementales, datos semilla y consultas SQL
+docs/       guías de uso, API, arquitectura y modelo de datos
 ```
 
 ## Documentación
 
 - [Guía de instalación](docs/manual/guia-instalacion.md)
 - [Manual de usuario](docs/manual/manual-usuario.md)
-- [Contrato de API](docs/api/documentacion-api.md)
+- [Documentación de la API](docs/api/documentacion-api.md)
 - [Arquitectura backend/frontend](docs/arquitectura/backend-frontend.md)
 - [Diccionario de datos](docs/er/diccionario-datos.md)
 - [Bitácora de ejecución](docs/operacion/bitacora.md)
@@ -133,9 +150,6 @@ docs/       guía de instalación, API, arquitectura, operación y diccionario d
 
 ## Estado y límites conocidos
 
-- La auditoría se escribe de forma asíncrona desde una cola acotada en memoria; una interrupción
-  abrupta o saturación puede descartar eventos aún no persistidos.
-- La facturación usa la tasa `impuesto_porcentaje`, cuyo valor inicial es `0`; el hotel debe
-  configurarla según sus necesidades.
-- El seed antiguo puede contener usuarios de ejemplo con hashes de marcador, que no sirven para
-  iniciar sesión. Crea el primer administrador mediante el procedimiento documentado.
+- La tasa `impuesto_porcentaje` comienza en `0` y se configura desde el panel.
+- La auditoría se inserta de forma asíncrona desde una cola acotada en memoria; ante una interrupción abrupta o saturación pueden perderse eventos aún no guardados en MySQL.
+- El seed conserva usuarios de ejemplo antiguos con hashes de marcador; crea un administrador con la guía antes de iniciar sesión.
