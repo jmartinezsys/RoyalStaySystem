@@ -104,13 +104,13 @@ Configuracion en `.github/workflows/ci.yml` y `.github/workflows/quality-gate.ym
 
 ### Detalles por job
 
-| Job        | Descripcion            | BD                                 | Notas                                                  |
-| ---------- | ---------------------- | ---------------------------------- | ------------------------------------------------------ |
-| `lint`     | ESLint + Prettier      | No                                 | Solo sintaxis                                          |
-| `test`     | Unit + Integration     | Si (MySQL service)                 | Migracion + seed antes de tests                        |
-| `e2e`      | End-to-end HTTP        | Si (MySQL service con healthcheck) | Levanta servidor real y espera a MySQL antes de migrar |
-| `security` | npm audit + TruffleHog | No                                 | Audita dependencias productivas y escanea `backend/`   |
-| `build`    | Produccion artifact    | No                                 | Solo `main`, copia `backend/` + `database/`            |
+| Job        | Descripcion            | BD                                                       | Notas                                                          |
+| ---------- | ---------------------- | -------------------------------------------------------- | -------------------------------------------------------------- |
+| `lint`     | ESLint + Prettier      | No                                                       | Solo sintaxis                                                  |
+| `test`     | Unit + Integration     | Si (MySQL service con consulta `SELECT 1`)               | Comprueba conexión SQL, aplica migración y seed antes de tests |
+| `e2e`      | End-to-end HTTP        | Si (MySQL service con healthcheck y consulta `SELECT 1`) | Levanta servidor real y comprueba conexión SQL antes de migrar |
+| `security` | npm audit + TruffleHog | No                                                       | Audita dependencias productivas y escanea `backend/`           |
+| `build`    | Produccion artifact    | No                                                       | Solo `main`, copia `backend/` + `database/`                    |
 
 ---
 

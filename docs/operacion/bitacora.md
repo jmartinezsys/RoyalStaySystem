@@ -215,3 +215,5 @@ No se pudieron ejecutar las pruebas automatizadas ni el servidor en este entorno
 - Se retiraron las páginas heredadas de login y clientes que exponían un flujo de demostración desconectado del panel actual.
 - Se marcaron explícitamente como históricas las entradas de octubre, que describen el estado anterior a la implementación de modelos SQL.
 - Verificación local: lint, formato Prettier, build y las 15 pruebas pasan. No fue posible comprobar `npm audit` ni consultar los resultados vivos de Actions porque este entorno no pudo resolver los dominios de npm/GitHub.
+- En la revisión del pipeline del mismo día, la auditoría identificó `mysql2@3.24.4` y `semver@7.8.5` en el árbol productivo. Se actualizaron a `mysql2@3.27.0` y `semver@7.8.6`; `npm audit --omit=dev --audit-level=moderate` confirma cero vulnerabilidades.
+- Se agregó `backend/scripts/wait-for-db.js`, que valida una consulta SQL antes de aplicar migraciones en los jobs `test` y `e2e`, para evitar iniciar el runner mientras MySQL aún no acepta conexiones.

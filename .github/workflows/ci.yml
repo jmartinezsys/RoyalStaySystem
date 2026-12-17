@@ -75,6 +75,15 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Wait for MySQL to accept queries
+        run: node scripts/wait-for-db.js
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USER: root
+          DB_PASSWORD: ''
+          DB_NAME: bd_hotel_system_pms
+
       - name: Run database migrations
         run: npm run db:migrate -- --fresh
         env:
@@ -159,6 +168,15 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Wait for MySQL to accept queries
+        run: node scripts/wait-for-db.js
+        env:
+          DB_HOST: 127.0.0.1
+          DB_PORT: 3306
+          DB_USER: root
+          DB_PASSWORD: ''
+          DB_NAME: bd_hotel_system_pms
 
       - name: Run database migrations
         run: npm run db:migrate -- --fresh
