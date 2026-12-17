@@ -52,14 +52,20 @@ where emp.fecha_contratacion like '2024%';
 
 ### 4. Mantenimientos pendientes de habitaciones
 
-Lista las solicitudes de mantenimiento pendientes con numero de habitacion, descripcion y prioridad, de mayor a menor prioridad.
+Lista las solicitudes de mantenimiento pendientes con numero de habitacion, descripcion y prioridad, ordenadas de Inmediata a Baja.
 
 ```sql
 select ma.id_habitacion as numero, ma.descripcion, tip_m.prioridad
 from tipo_mantenimiento tip_m
 inner join mantenimiento ma on ma.id_tipo=tip_m.id_tipo
 where estado = 'Pendiente' and ma.id_habitacion is not null
-order by 3 desc;
+order by case tip_m.prioridad
+    when 'Inmediata' then 4
+    when 'Alta' then 3
+    when 'Media' then 2
+    when 'Baja' then 1
+    else 0
+end desc;
 ```
 
 ### 5. Productos con stock bajo 50 unidades
@@ -119,17 +125,17 @@ group by cat_p.nombre
 order by cat_p.nombre;
 ```
 
-### 9. Analisis de nomina por cargo activo
+### 9. Analisis de nomina por cargo
 
-Para cada cargo con dos o mas empleados, muestra cantidad, salario promedio, minimo y costo total de nomina.
+Para cada cargo con dos o mas empleados, muestra cantidad, salario promedio, minimo y costo total de nomina. El esquema no tiene una columna de empleado activo, por lo que se incluyen todos los empleados.
 
 ```sql
-select c.nombre, count(emp.id_empleado) as empleados_activos, avg(emp.salario) as promedio, min(emp.salario) as salario_base, sum(emp.salario) as costo_total_nomina
+select c.nombre, count(emp.id_empleado) as cantidad_empleados, avg(emp.salario) as promedio, min(emp.salario) as salario_base, sum(emp.salario) as costo_total_nomina
 from cargo c
 inner join empleado emp on emp.id_cargo=c.id_cargo
 group by c.nombre
-having empleados_activos >= 2
-order by empleados_activos desc;
+having cantidad_empleados >= 2
+order by cantidad_empleados desc;
 ```
 
 ### 10. Valorizacion de bodega por categoria
@@ -259,12 +265,13 @@ having sum(m.cantidad) = (
 );
 ```
 
-### 18. Servicio con mayor recaudacion de impuestos en tarjeta
+### 18. Servicio con mayor impuesto asignado proporcionalmente en facturas de tarjeta
 
-Servicio que ha generado la mayor suma de impuestos en facturas pagadas con tarjeta.
+El impuesto se guarda a nivel de factura, no por concepto. Esta consulta lo distribuye entre los conceptos en proporción a su subtotal; el resultado es una asignación proporcional, no un impuesto registrado individualmente por servicio.
 
 ```sql
-select cat_s.nombre, s.nombre, sum(f.impuestos) as impuestos_recaudados
+select cat_s.nombre, s.nombre,
+       sum(case when f.subtotal > 0 then f.impuestos * det_f.subtotal / f.subtotal else 0 end) as impuestos_asignados
 from categoria_servicio cat_s
 inner join servicio s on cat_s.id_categoria=s.id_categoria
 inner join consumo c on c.id_servicio=s.id_servicio
@@ -272,17 +279,17 @@ inner join detalle_factura det_f on det_f.id_consumo=c.id_consumo
 inner join factura f on det_f.id_factura=f.id_factura
 where f.metodo_pago like 'Tarjeta%'
 group by cat_s.nombre, s.nombre
-having sum(f.impuestos) = (
-	select max(t.impuestos)
+having impuestos_asignados = (
+    select max(t.impuestos_asignados)
     from (
-		select sum(f.impuestos) as impuestos
+        select sum(case when f.subtotal > 0 then f.impuestos * det_f.subtotal / f.subtotal else 0 end) as impuestos_asignados
 		from categoria_servicio cat_s
 		inner join servicio s on cat_s.id_categoria=s.id_categoria
 		inner join consumo c on c.id_servicio=s.id_servicio
 		inner join detalle_factura det_f on det_f.id_consumo=c.id_consumo
 		inner join factura f on det_f.id_factura=f.id_factura
 		where f.metodo_pago like 'Tarjeta%'
-		group by cat_s.nombre, s.nombre
+        group by cat_s.nombre, s.nombre
     ) as t
 );
 ```

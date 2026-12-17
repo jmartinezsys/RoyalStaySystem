@@ -217,3 +217,9 @@ No se pudieron ejecutar las pruebas automatizadas ni el servidor en este entorno
 - Verificación local: lint, formato Prettier, build y las 15 pruebas pasan. No fue posible comprobar `npm audit` ni consultar los resultados vivos de Actions porque este entorno no pudo resolver los dominios de npm/GitHub.
 - En la revisión del pipeline del mismo día, la auditoría identificó `mysql2@3.24.4` y `semver@7.8.5` en el árbol productivo. Se actualizaron a `mysql2@3.27.0` y `semver@7.8.6`; `npm audit --omit=dev --audit-level=moderate` confirma cero vulnerabilidades.
 - Se agregó `backend/scripts/wait-for-db.js`, que valida una consulta SQL antes de aplicar migraciones en los jobs `test` y `e2e`, para evitar iniciar el runner mientras MySQL aún no acepta conexiones.
+
+### Seguimiento del pipeline
+
+- En el run del commit `46f8491`, los jobs de lint, pruebas unitarias/integración y E2E terminaron correctamente. El job de seguridad falló en TruffleHog; `npm audit` sí pasó.
+- La causa de migración se corrigió en ese commit: al reconstruir la base, el runner no reconocía `CREATE DATABASE` y `USE` precedidos por comentarios en el SQL base. El run confirmó que la migración y las pruebas posteriores ya pasaban.
+- En `cabd220` se cambió el path de TruffleHog a la raíz del repositorio para que el contenedor del escáner incluya `.git` y pueda recorrer el historial. El resultado de Actions para este commit queda pendiente de confirmar.

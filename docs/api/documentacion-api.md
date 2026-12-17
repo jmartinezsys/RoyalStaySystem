@@ -28,6 +28,7 @@ API REST Node.js + Express que persiste la operación en MySQL (`bd_hotel_system
 | GET/POST/PUT/DELETE | `/personal`, `/habitaciones`, `/salones`, `/servicios`, `/inventario`, `/mantenimiento`, `/seguridad`, `/configuracion` | CRUD según permisos y campos del esquema                                                            |
 | GET/POST/PUT/DELETE | `/reservas`                                                                                                             | Consultar y crear reservas; las fechas, habitación y disponibilidad se validan en transacción       |
 | GET                 | `/reservas/disponibilidad?entrada=...&salida=...`                                                                       | Habitaciones sin conflicto para el intervalo                                                        |
+| GET                 | `/reservas/disponibilidad-salones?entrada=...&salida=...`                                                               | Salones sin conflicto para el intervalo                                                             |
 | POST                | `/reservas/:id/checkin`                                                                                                 | Abrir estadía y cambiar estados de reserva/habitación en transacción                                |
 | POST                | `/reservas/:id/checkout`                                                                                                | Finalizar estadía y liberar habitaciones en transacción                                             |
 | POST                | `/reservas/:id/cancel`                                                                                                  | Cancelar reserva pendiente o confirmada                                                             |
@@ -39,8 +40,10 @@ API REST Node.js + Express que persiste la operación en MySQL (`bd_hotel_system
 | GET                 | `/reportes`, `/reportes/:id`                                                                                            | Reportes agregados de solo lectura                                                                  |
 | GET                 | `/auditoria`, `/auditoria/:id`                                                                                          | Eventos de auditoría paginados                                                                      |
 | GET/PUT             | `/configuracion`, `/configuracion/:clave`                                                                               | Consultar y actualizar configuración, incluida `impuesto_porcentaje`                                |
+| GET                 | `/seguridad/roles`, `/seguridad/roles/:id/permisos`                                                                     | Consultar roles y permisos asociados                                                                |
+| PUT                 | `/seguridad/roles/:id/permisos`, `/seguridad/cargos/:id/roles`                                                          | Administrar permisos de roles y asignaciones de roles a cargos                                      |
 
-Las rutas CRUD no sustituyen los flujos de negocio: las reservas se cancelan con `/cancel`, se finalizan con check-out y las facturas emitidas son inmutables.
+Las rutas CRUD no sustituyen los flujos de negocio: las reservas se cancelan con `/cancel`, se finalizan con check-out y las facturas emitidas son inmutables. La respuesta de las colecciones incluye `meta` con paginación; algunos recursos de seguridad tienen rutas específicas adicionales a su CRUD.
 
 ## Permisos iniciales
 

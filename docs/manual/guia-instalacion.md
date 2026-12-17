@@ -12,7 +12,7 @@ Desde la raíz del repositorio:
 
 ```bash
 cd backend
-npm install
+npm ci
 ```
 
 Copia `backend/.env.example` como `backend/.env` y configura `DB_HOST`, `DB_USER`, `DB_PASSWORD`, `DB_NAME` y un `JWT_SECRET` aleatorio de al menos 32 caracteres. Desde `backend/`, ejecuta:

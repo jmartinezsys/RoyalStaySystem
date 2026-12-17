@@ -21,16 +21,18 @@ El seed puede conservar registros de usuarios antiguos con hashes de marcador; n
 
 ## Roles del Sistema
 
-| Rol           | Area           | Funciones principales                                     |
-| ------------- | -------------- | --------------------------------------------------------- |
-| Gerente       | Administracion | Consulta de reportes, configuracion y supervision general |
-| Recepcionista | Recepcion      | Registro de clientes, reservas, check-in y check-out      |
-| Contador      | Finanzas       | Facturacion y conciliacion de pagos                       |
-| Camarera      | Limpieza       | Apoyo a mantenimiento y gestion de habitaciones           |
-| Mantenimiento | Operaciones    | Atencion de solicitudes de mantenimiento                  |
-| Botones       | Recepcion      | Apoyo a huespedes y traslados                             |
-| Conductor     | Transporte     | Servicios de transporte                                   |
-| Seguridad     | Operaciones    | Control y seguridad de instalaciones                      |
+| Cargo         | Permisos iniciales | Funciones disponibles según el rol asignado                                     |
+| ------------- | ------------------ | ------------------------------------------------------------------------------- |
+| Gerente       | Administrador      | Acceso administrativo a los módulos y configuración.                            |
+| Recepcionista | Recepción          | Clientes, reservas y estadías; lectura de habitaciones/servicios y facturación. |
+| Contador      | Contabilidad       | Facturación e informes; lectura de clientes y reservas.                         |
+| Mantenimiento | Mantenimiento      | Mantenimientos y lectura de habitaciones, salones e inventario.                 |
+| Camarera      | Ninguno            | No obtiene permisos de módulo hasta que gerencia le asigne un rol.              |
+| Botones       | Ninguno            | No obtiene permisos de módulo hasta que gerencia le asigne un rol.              |
+| Conductor     | Ninguno            | No obtiene permisos de módulo hasta que gerencia le asigne un rol.              |
+| Seguridad     | Ninguno            | No obtiene permisos de módulo hasta que gerencia le asigne un rol.              |
+
+Los cargos que no aparecen asociados en la migración no reciben acceso funcional automáticamente. Una persona administradora puede asignarles permisos desde **Roles y permisos**; los cambios aplican al volver a iniciar sesión.
 
 ---
 

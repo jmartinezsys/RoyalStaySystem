@@ -55,24 +55,23 @@ Routes → Controller → Service → Model → Database
 
 ## Nomenclatura
 
-| Elemento    | Convencion        | Ejemplo                |
-| ----------- | ----------------- | ---------------------- |
-| Archivos    | camelCase.js      | `clienteController.js` |
-| Variables   | camelCase         | `idCliente`            |
-| Funciones   | camelCase         | `crearCliente()`       |
-| Constantes  | UPPER_SNAKE_CASE  | `JWT_SECRET`           |
-| Clases      | PascalCase        | `ClienteService`       |
-| Tablas BD   | snake_case plural | `reserva_habitacion`   |
-| Columnas BD | snake_case        | `fecha_entrada`        |
+| Elemento    | Convencion                           | Ejemplo                         |
+| ----------- | ------------------------------------ | ------------------------------- |
+| Archivos    | camelCase.js                         | `clienteController.js`          |
+| Variables   | camelCase                            | `idCliente`                     |
+| Funciones   | camelCase                            | `crearCliente()`                |
+| Constantes  | UPPER_SNAKE_CASE                     | `JWT_SECRET`                    |
+| Clases      | PascalCase                           | `ClienteService`                |
+| Tablas BD   | snake_case; nombres según el dominio | `cliente`, `reserva_habitacion` |
+| Columnas BD | snake_case                           | `fecha_entrada`                 |
 
 ---
 
 ## Convenciones de Base de Datos
 
-- Tablas en `snake_case` plural (`reserva_habitacion`, `tipo_documento`).
-- Claves primarias: `id_{tabla}`.
-- Claves foraneas: `id_{tabla_referenciada}`.
-- Columnas de auditoria: `created_at`, `updated_at`.
+- Tablas y columnas usan `snake_case`; los nombres de tabla son los definidos por el dominio y no siguen una regla uniforme de pluralización (`cliente`, `reserva`, `tipo_documento`).
+- Identificadores de claves primarias y foráneas usan el prefijo `id_` y el nombre o abreviatura de la entidad (por ejemplo, `id_cliente`, `id_res_ha`).
+- No hay columnas `created_at`/`updated_at` comunes en las tablas del modelo base. La tabla `auditoria_evento` usa `creado_en`.
 - Estados validados con check constraints.
 - Nombres de restricciones: `{tabla}_{campo}_ck` / `{tabla}_{campo}_fk` / `{tabla}_pk`.
 
@@ -84,7 +83,7 @@ La base de datos `bd_hotel_system_pms` esta normalizada con 21 tablas organizada
 
 - Base URL: `/api/{recurso}`.
 - Metodos HTTP: GET, POST, PUT, DELETE.
-- Respuestas: `{ success: bool, data: any, message: string }`.
+- Respuestas exitosas: `{ success: true, data: ... }`; las colecciones paginadas incluyen `meta`. Los errores usan `success: false` y `message`.
 - Codigos de estado: 200, 201, 400, 401, 403, 404, 500.
 - Autenticacion con tokens JWT en la cabecera `Authorization: Bearer <token>`.
 
@@ -94,23 +93,25 @@ La base de datos `bd_hotel_system_pms` esta normalizada con 21 tablas organizada
 
 El pipeline se ejecuta automaticamente en cada push/PR:
 
-1. **Lint** → Validar calidad de codigo (ESLint + Prettier).
-2. **Test** → Ejecutar tests unitarios, integracion y e2e **con BD real** (migracion + seed previos).
-3. **Security** → Auditoria de dependencias de produccion (`npm audit --omit=dev`) y secretos (TruffleHog fijado a una version publicada).
-4. **Build** → Validar build listo para produccion (`npm run build`).
-5. **Notify** → Reportar resultados.
+1. **Lint** → ESLint y comprobación de formato Prettier.
+2. **Test** → Pruebas unitarias y de integración con un servicio MySQL, migración y seed.
+3. **End-to-End** → Pruebas HTTP con otro servicio MySQL y el servidor Express iniciado.
+4. **Security** → Auditoría de dependencias productivas (`npm audit --omit=dev`) y escaneo de secretos con TruffleHog sobre la raíz del repositorio.
+5. **Build & Deploy Ready** → Solo en `main` y después de que lint, test, E2E y seguridad pasen, valida el backend y genera un artefacto descargable; no despliega el sitio automáticamente.
+6. **Notification** → Informa el resultado del job de build.
 
-Configuracion en `.github/workflows/ci.yml` y `.github/workflows/quality-gate.yml`.
+La configuración está en `.github/workflows/ci.yml`. `.github/workflows/quality-gate.yml` ejecuta validaciones adicionales en pull requests y publica un comentario de resultado; no activa un auto-merge.
 
 ### Detalles por job
 
-| Job        | Descripcion            | BD                                                       | Notas                                                          |
-| ---------- | ---------------------- | -------------------------------------------------------- | -------------------------------------------------------------- |
-| `lint`     | ESLint + Prettier      | No                                                       | Solo sintaxis                                                  |
-| `test`     | Unit + Integration     | Si (MySQL service con consulta `SELECT 1`)               | Comprueba conexión SQL, aplica migración y seed antes de tests |
-| `e2e`      | End-to-end HTTP        | Si (MySQL service con healthcheck y consulta `SELECT 1`) | Levanta servidor real y comprueba conexión SQL antes de migrar |
-| `security` | npm audit + TruffleHog | No                                                       | Audita dependencias productivas y escanea `backend/`           |
-| `build`    | Produccion artifact    | No                                                       | Solo `main`, copia `backend/` + `database/`                    |
+| Job        | Descripcion            | BD                                                       | Notas                                                             |
+| ---------- | ---------------------- | -------------------------------------------------------- | ----------------------------------------------------------------- |
+| `lint`     | ESLint + Prettier      | No                                                       | Reglas de código y formato                                        |
+| `test`     | Unit + Integration     | Si (MySQL service con consulta `SELECT 1`)               | Comprueba conexión SQL, aplica migración y seed antes de tests    |
+| `e2e`      | End-to-end HTTP        | Si (MySQL service con healthcheck y consulta `SELECT 1`) | Levanta servidor real y comprueba conexión SQL antes de migrar    |
+| `security` | npm audit + TruffleHog | No                                                       | Audita dependencias productivas y escanea el repositorio completo |
+| `build`    | Validación + artefacto | No                                                       | Solo `main`; prepara y publica un artefacto, sin desplegarlo      |
+| `notify`   | Resultado del pipeline | No                                                       | Siempre se ejecuta después del job `build`                        |
 
 ---
 

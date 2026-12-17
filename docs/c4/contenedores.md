@@ -34,7 +34,7 @@ flowchart LR
 - El navegador solicita el panel y la API en el mismo origen local (`http://localhost:3000`); por eso CORS no se requiere para el uso habitual.
 - Las llamadas del panel a rutas protegidas envían `Authorization: Bearer <token>`.
 - La API utiliza un pool `mysql2`, consultas parametrizadas y transacciones para cambios que deben ser consistentes, como reservas, consumos y movimientos de inventario.
-- El esquema de negocio parte de 21 tablas de `database/scripts/database.sql`. Las migraciones añaden roles, permisos, asignación de roles a cargos, configuración y auditoría; el runner también mantiene `schema_migrations` y el seed registra su ejecución en `seed_runs`.
+- El esquema de negocio parte de 21 tablas de `database/scripts/database.sql`. La migración agrega seis tablas de plataforma: `rol`, `permiso`, `rol_permiso`, `cargo_rol`, `configuracion_sistema` y `auditoria_evento`. El runner crea además `schema_migrations` para registrar migraciones y el seed crea `seed_runs` para evitar cargas duplicadas; son tablas técnicas, no entidades adicionales del dominio hotelero.
 - La cola de auditoría vive en memoria. Si el proceso se interrumpe o la cola alcanza su límite, algunos eventos pendientes pueden perderse; consulta [arquitectura backend/frontend](../arquitectura/backend-frontend.md#persistencia-y-rendimiento).
 
 ## Ejecución local

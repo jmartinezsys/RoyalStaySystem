@@ -31,7 +31,13 @@ select ma.id_habitacion as numero, ma.descripcion, tip_m.prioridad
 from tipo_mantenimiento tip_m
 inner join mantenimiento ma on ma.id_tipo=tip_m.id_tipo
 where estado = 'Pendiente' and ma.id_habitacion is not null
-order by 3 desc;
+order by case tip_m.prioridad
+    when 'Inmediata' then 4
+    when 'Alta' then 3
+    when 'Media' then 2
+    when 'Baja' then 1
+    else 0
+end desc;
 
 -- 5. Inventario con existencias por debajo de 50 unidades. mostrar nombre del 
 -- producto, categoria y stock, ordenado descendentemente por cantidad.
@@ -70,14 +76,14 @@ inner join movimiento m on m.id_producto=inv.id_producto
 group by cat_p.nombre
 order by cat_p.nombre;
 
--- 9. Analisis de nomina por cada tipo de cargo activo. Mostrar el salario promedio, minimo, y acumulado para cada tipo de cargo, 
--- donde el numero de empleados sea mayor o igual a dos empleados activos, ordenado de descendentemente por el numero de empleados.
-select c.nombre, count(emp.id_empleado) as empleados_activos, avg(emp.salario) as promedio, min(emp.salario) as salario_base, sum(emp.salario) as costo_total_nomina
+-- 9. Analisis de nomina por cargo. El esquema no contiene un indicador de empleado activo;
+-- se incluyen todos los empleados asignados y se muestran los cargos con dos o mas empleados.
+select c.nombre, count(emp.id_empleado) as cantidad_empleados, avg(emp.salario) as promedio, min(emp.salario) as salario_base, sum(emp.salario) as costo_total_nomina
 from cargo c 
 inner join empleado emp on emp.id_cargo=c.id_cargo
 group by c.nombre
-having empleados_activos >= 2 
-order by empleados_activos desc;
+having cantidad_empleados >= 2
+order by cantidad_empleados desc;
 
 -- 10. Desempeño de Inventario y valorización de bodega.
 -- Calcula el valor total de la mercancía en stock multiplicando stock por precio, y ordenarlo de manera ascendente por la cantidad de productos.
@@ -165,9 +171,10 @@ having sum(m.cantidad) = (
     ) as t
 );
 
--- 18. Servicio que ha generado mayor recaudación de impuestos en facturas de tipo 'Tarjeta'.
--- Mostrar la categoria del servicio, el nombre del servicio y la suma de impuestos.
-select cat_s.nombre, s.nombre, sum(f.impuestos) as impuestos_recaudados
+-- 18. Servicio con mayor impuesto asignado proporcionalmente en facturas pagadas con tarjeta.
+-- La factura guarda impuestos a nivel de factura; se distribuyen según el subtotal de cada concepto.
+select cat_s.nombre, s.nombre,
+       sum(case when f.subtotal > 0 then f.impuestos * det_f.subtotal / f.subtotal else 0 end) as impuestos_asignados
 from categoria_servicio cat_s
 inner join servicio s on cat_s.id_categoria=s.id_categoria
 inner join consumo c on c.id_servicio=s.id_servicio 
@@ -175,17 +182,17 @@ inner join detalle_factura det_f on det_f.id_consumo=c.id_consumo
 inner join factura f on det_f.id_factura=f.id_factura
 where f.metodo_pago like 'Tarjeta%'
 group by cat_s.nombre, s.nombre
-having sum(f.impuestos) = (
-	select max(t.impuestos)
+having impuestos_asignados = (
+    select max(t.impuestos_asignados)
     from (
-		select sum(f.impuestos) as impuestos
+        select sum(case when f.subtotal > 0 then f.impuestos * det_f.subtotal / f.subtotal else 0 end) as impuestos_asignados
 		from categoria_servicio cat_s
 		inner join servicio s on cat_s.id_categoria=s.id_categoria
 		inner join consumo c on c.id_servicio=s.id_servicio 
 		inner join detalle_factura det_f on det_f.id_consumo=c.id_consumo
 		inner join factura f on det_f.id_factura=f.id_factura
 		where f.metodo_pago like 'Tarjeta%'
-		group by cat_s.nombre, s.nombre
+        group by cat_s.nombre, s.nombre
     ) as t 
 );
 
