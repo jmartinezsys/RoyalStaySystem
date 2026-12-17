@@ -17,23 +17,23 @@ Estandares tecnicos y de codigo aplicados en el desarrollo de RoyalStaySystem.
 
 ## Estructura de Carpetas
 
-| Carpeta | Descripcion |
-|---------|-------------|
-| `backend/` | Aplicacion API (Node.js + Express) |
-| `backend/src/` | Codigo fuente de la aplicacion |
-| `backend/src/{dominio}/` | Modulos por dominio del negocio |
-| `backend/src/{dominio}/routes/` | Rutas Express |
-| `backend/src/{dominio}/controllers/` | Controladores HTTP |
-| `backend/src/{dominio}/models/` | Modelos de datos / queries |
-| `backend/src/{dominio}/services/` | Logica de negocio |
-| `backend/config/` | Configuracion de base de datos |
-| `backend/middleware/` | Middleware de Express (auth, errores) |
-| `backend/routes/` | Rutas globales y registrador |
-| `backend/scripts/` | Runners db-migrate y db-seed |
-| `backend/tests/` | Pruebas unitarias, integracion y e2e |
-| `frontend/` | Interfaz web estatica (HTML + CSS + JS) |
-| `database/` | Modelo compartido: scripts, seeds y consultas SQL |
-| `docs/` | Documentacion del proyecto |
+| Carpeta                              | Descripcion                                       |
+| ------------------------------------ | ------------------------------------------------- |
+| `backend/`                           | Aplicacion API (Node.js + Express)                |
+| `backend/src/`                       | Codigo fuente de la aplicacion                    |
+| `backend/src/{dominio}/`             | Modulos por dominio del negocio                   |
+| `backend/src/{dominio}/routes/`      | Rutas Express                                     |
+| `backend/src/{dominio}/controllers/` | Controladores HTTP                                |
+| `backend/src/{dominio}/models/`      | Modelos de datos / queries                        |
+| `backend/src/{dominio}/services/`    | Logica de negocio                                 |
+| `backend/config/`                    | Configuracion de base de datos                    |
+| `backend/middleware/`                | Middleware de Express (auth, errores)             |
+| `backend/routes/`                    | Rutas globales y registrador                      |
+| `backend/scripts/`                   | Runners db-migrate y db-seed                      |
+| `backend/tests/`                     | Pruebas unitarias, integracion y e2e              |
+| `frontend/`                          | Interfaz web estatica (HTML + CSS + JS)           |
+| `database/`                          | Modelo compartido: scripts, seeds y consultas SQL |
+| `docs/`                              | Documentacion del proyecto                        |
 
 ---
 
@@ -55,15 +55,15 @@ Routes → Controller → Service → Model → Database
 
 ## Nomenclatura
 
-| Elemento | Convencion | Ejemplo |
-|----------|-----------|---------|
-| Archivos | camelCase.js | `clienteController.js` |
-| Variables | camelCase | `idCliente` |
-| Funciones | camelCase | `crearCliente()` |
-| Constantes | UPPER_SNAKE_CASE | `JWT_SECRET` |
-| Clases | PascalCase | `ClienteService` |
-| Tablas BD | snake_case plural | `reserva_habitacion` |
-| Columnas BD | snake_case | `fecha_entrada` |
+| Elemento    | Convencion        | Ejemplo                |
+| ----------- | ----------------- | ---------------------- |
+| Archivos    | camelCase.js      | `clienteController.js` |
+| Variables   | camelCase         | `idCliente`            |
+| Funciones   | camelCase         | `crearCliente()`       |
+| Constantes  | UPPER_SNAKE_CASE  | `JWT_SECRET`           |
+| Clases      | PascalCase        | `ClienteService`       |
+| Tablas BD   | snake_case plural | `reserva_habitacion`   |
+| Columnas BD | snake_case        | `fecha_entrada`        |
 
 ---
 
@@ -96,7 +96,7 @@ El pipeline se ejecuta automaticamente en cada push/PR:
 
 1. **Lint** → Validar calidad de codigo (ESLint + Prettier).
 2. **Test** → Ejecutar tests unitarios, integracion y e2e **con BD real** (migracion + seed previos).
-3. **Security** → Auditoria de dependencias (`npm audit`) y secretos (TruffleHog).
+3. **Security** → Auditoria de dependencias de produccion (`npm audit --omit=dev`) y secretos (TruffleHog fijado a una version publicada).
 4. **Build** → Validar build listo para produccion (`npm run build`).
 5. **Notify** → Reportar resultados.
 
@@ -104,13 +104,13 @@ Configuracion en `.github/workflows/ci.yml` y `.github/workflows/quality-gate.ym
 
 ### Detalles por job
 
-| Job | Descripcion | BD | Notas |
-|-----|-------------|----|-------|
-| `lint` | ESLint + Prettier | No | Solo sintaxis |
-| `test` | Unit + Integration | Si (MySQL service) | Migracion + seed antes de tests |
-| `e2e` | End-to-end HTTP | Si (MySQL service) | Levanta servidor real, health-check antes de tests |
-| `security` | npm audit + TruffleHog | No | Escanea `backend/` |
-| `build` | Produccion artifact | No | Solo `main`, copia `backend/` + `database/` |
+| Job        | Descripcion            | BD                                 | Notas                                                  |
+| ---------- | ---------------------- | ---------------------------------- | ------------------------------------------------------ |
+| `lint`     | ESLint + Prettier      | No                                 | Solo sintaxis                                          |
+| `test`     | Unit + Integration     | Si (MySQL service)                 | Migracion + seed antes de tests                        |
+| `e2e`      | End-to-end HTTP        | Si (MySQL service con healthcheck) | Levanta servidor real y espera a MySQL antes de migrar |
+| `security` | npm audit + TruffleHog | No                                 | Audita dependencias productivas y escanea `backend/`   |
+| `build`    | Produccion artifact    | No                                 | Solo `main`, copia `backend/` + `database/`            |
 
 ---
 
@@ -118,31 +118,31 @@ Configuracion en `.github/workflows/ci.yml` y `.github/workflows/quality-gate.ym
 
 ### Imagenes
 
-| Dockerfile | Uso | Dependencias |
-|------------|-----|--------------|
-| `backend/Dockerfile` | Produccion | Solo `npm ci --production` |
+| Dockerfile               | Uso             | Dependencias                         |
+| ------------------------ | --------------- | ------------------------------------ |
+| `backend/Dockerfile`     | Produccion      | Solo `npm ci --production`           |
 | `backend/Dockerfile.dev` | Desarrollo / CI | `npm ci` (todas) + copia `database/` |
 
 ### Compose
 
-| Archivo | Proposito | Comando principal |
-|---------|-----------|-------------------|
-| `docker-compose.yml` | Desarrollo local | `db:migrate --fresh && db:seed && dev` |
-| `docker-compose.ci.yml` | Pipeline CI | `db:migrate --fresh && db:seed && ci` |
+| Archivo                 | Proposito         | Comando principal                     |
+| ----------------------- | ----------------- | ------------------------------------- |
+| `docker-compose.yml`    | Desarrollo local  | `db:migrate && db:seed && dev`        |
+| `docker-compose.ci.yml` | Pipeline CI local | `db:migrate --fresh && db:seed && ci` |
 
 ### Variables de entorno clave
 
-| Variable | Desarrollo | CI | Produccion |
-|----------|------------|-----|------------|
-| `DB_HOST` | `db` (service name) | `db` | Host real |
-| `DB_PASSWORD` | `${DB_PASSWORD:-}` (vacío permitido) | `''` | Secreto real |
-| `JWT_SECRET` | `${JWT_SECRET:-development-secret}` | `test-secret-key-ci` | Secreto real (32+ chars) |
-| `NODE_ENV` | `development` | `test` | `production` |
+| Variable      | Desarrollo                                                         | CI                       | Produccion                         |
+| ------------- | ------------------------------------------------------------------ | ------------------------ | ---------------------------------- |
+| `DB_HOST`     | `db` (service name)                                                | `db`                     | Host real                          |
+| `DB_PASSWORD` | `${DB_PASSWORD:-}` (vacío permitido solo en Compose de desarrollo) | `''`                     | Secreto real                       |
+| `JWT_SECRET`  | `${JWT_SECRET:-development-only-change-this-secret-32chars}`       | `test-secret-key-for-ci` | Secreto aleatorio (32+ caracteres) |
+| `NODE_ENV`    | `development`                                                      | `test`                   | `production`                       |
 
 ### Healthchecks
 
-- **MySQL**: `mysqladmin ping` cada 10s, timeout 5s, 10 reintentos.
-- **App**: `wget http://localhost:3000/` cada 30s, timeout 3s, 5 reintentos (start-period 10s).
+- **MySQL Compose**: `mysqladmin ping` cada 10s, timeout 5s, 10 reintentos.
+- **App**: `wget http://localhost:3000/` cada 30s, timeout 3s; 3 reintentos en producción y 5 en desarrollo.
 
 ---
 

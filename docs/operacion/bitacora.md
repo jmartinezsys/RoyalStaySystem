@@ -2,11 +2,15 @@
 
 Registro cronologico de cambios, sesiones de ejecucion y pruebas de RoyalStaySystem: que se modifico o ejecuto, que ocurrio y por que. Cada entrada lleva su fecha para seguir la evolucion del sistema.
 
+> Las entradas de octubre de 2026 son registros históricos y describen el estado de esa fecha. Para el estado actual consulta la entrada del 2 de diciembre de 2026 y el [README principal](../../README.md); los modelos SQL fueron implementados después de aquellas entradas.
+
 ## Tabla de Contenidos
 
 - [2026-10-15 - Reorganizacion del repositorio](#2026-10-15---reorganizacion-del-repositorio)
 - [2026-10-16 - Sesion de verificacion completa](#2026-10-16---sesion-de-verificacion-completa)
 - [2026-10-17 - Actualizacion de la documentacion](#2026-10-17---actualizacion-de-la-documentacion)
+- [2026-12-02 - Panel hotelero y API conectados a MySQL](#2026-12-02---panel-hotelero-y-api-conectados-a-mysql)
+- [2026-12-16 - Revision de documentacion, estructura y calidad](#2026-12-16---revision-de-documentacion-estructura-y-calidad)
 
 ---
 
@@ -16,16 +20,16 @@ Objetivo: separar la API, la interfaz web y el modelo de datos en bloques indepe
 
 ### Cambios aplicados
 
-| Area | Cambio | Resultado |
-|------|--------|-----------|
-| Backend | El codigo Node.js y Express se concentro en `backend/`, incluyendo `src/`, `config/`, `middleware/`, `routes/`, `tests/`, `app.js` y `server.js`. | La API tiene un punto de instalacion y ejecucion propio. |
-| Modulos API | Se conservaron los 14 modulos y el patron `Routes -> Controller -> Service -> Model -> Database`; `backend/src/compartido/crud/` centraliza el CRUD estandar. | Los recursos siguen disponibles bajo `/api/{modulo}`. |
+| Area          | Cambio                                                                                                                                                                | Resultado                                                                                                      |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| Backend       | El codigo Node.js y Express se concentro en `backend/`, incluyendo `src/`, `config/`, `middleware/`, `routes/`, `tests/`, `app.js` y `server.js`.                     | La API tiene un punto de instalacion y ejecucion propio.                                                       |
+| Modulos API   | Se conservaron los 14 modulos y el patron `Routes -> Controller -> Service -> Model -> Database`; `backend/src/compartido/crud/` centraliza el CRUD estandar.         | Los recursos siguen disponibles bajo `/api/{modulo}`.                                                          |
 | Base de datos | `database/` permanece en la raiz como fuente compartida del esquema, seeds y consultas. Se agregaron `backend/scripts/db-migrate.js`, `db-seed.js` y `sql-runner.js`. | El esquema y los datos semilla se pueden cargar con `npm run db:migrate` y `npm run db:seed` desde `backend/`. |
-| Ejecucion SQL | El runner procesa archivos UTF-8, comentarios al final de linea y directivas `delimiter`. | El trigger `tg_actualizar_stock` y los datos semilla se ejecutan sin fusionar sentencias. |
-| Frontend | Se agrego `frontend/` como interfaz estatica HTML, CSS y JavaScript, con panel principal y demostracion del modulo clientes. | La interfaz consume la API sin requerir framework ni proceso de compilacion. |
-| Calidad | Las pruebas se organizaron en `unit/`, `integration/` y `e2e/`; los scripts de lint, cobertura, build y CI viven en `backend/package.json`. | El backend se valida desde una sola ubicacion. |
-| Entrega | Docker Compose, Dockerfile y los flujos de GitHub Actions se ajustaron para trabajar con `backend/`. | Los contenedores y CI usan las rutas actuales del repositorio. |
-| Documentacion | Se agregaron los README de backend y frontend, la justificacion arquitectonica y esta bitacora. | Cada bloque tiene instrucciones y trazabilidad propias. |
+| Ejecucion SQL | El runner procesa archivos UTF-8, comentarios al final de linea y directivas `delimiter`.                                                                             | El trigger `tg_actualizar_stock` y los datos semilla se ejecutan sin fusionar sentencias.                      |
+| Frontend      | Se agrego `frontend/` como interfaz estatica HTML, CSS y JavaScript, con panel principal y demostracion del modulo clientes.                                          | La interfaz consume la API sin requerir framework ni proceso de compilacion.                                   |
+| Calidad       | Las pruebas se organizaron en `unit/`, `integration/` y `e2e/`; los scripts de lint, cobertura, build y CI viven en `backend/package.json`.                           | El backend se valida desde una sola ubicacion.                                                                 |
+| Entrega       | Docker Compose, Dockerfile y los flujos de GitHub Actions se ajustaron para trabajar con `backend/`.                                                                  | Los contenedores y CI usan las rutas actuales del repositorio.                                                 |
+| Documentacion | Se agregaron los README de backend y frontend, la justificacion arquitectonica y esta bitacora.                                                                       | Cada bloque tiene instrucciones y trazabilidad propias.                                                        |
 
 ### Ajuste de calidad posterior
 
@@ -45,15 +49,15 @@ Objetivo: ejecutar el esqueleto completo (backend + base de datos + API + fronte
 
 ### Entorno de la sesion
 
-| Elemento | Valor |
-|----------|-------|
-| Fecha | 2026-10-16 |
-| Sistema | Windows 10/11 (PowerShell 5.1) |
-| Node.js | v24.19.0 |
-| MySQL disponible | Servidor `MySQL80` (8.0.45) en ejecucion, puerto 3306, usuario `root` con contrasena |
-| Docker | No instalado |
-| Cliente `mysql` | No instalado |
-| Permisos de administrador | No disponibles en esta sesion |
+| Elemento                  | Valor                                                                                |
+| ------------------------- | ------------------------------------------------------------------------------------ |
+| Fecha                     | 2026-10-16                                                                           |
+| Sistema                   | Windows 10/11 (PowerShell 5.1)                                                       |
+| Node.js                   | v24.19.0                                                                             |
+| MySQL disponible          | Servidor `MySQL80` (8.0.45) en ejecucion, puerto 3306, usuario `root` con contrasena |
+| Docker                    | No instalado                                                                         |
+| Cliente `mysql`           | No instalado                                                                         |
+| Permisos de administrador | No disponibles en esta sesion                                                        |
 
 ### Fase 1 - Suite de pruebas sin base de datos (81/81)
 
@@ -94,12 +98,12 @@ Hallazgo colateral: `npm run db:migrate -- --fresh` no pasaba el flag porque se 
 
 ### Fase 5 - Verificacion del contenido cargado
 
-| Comprobacion | Resultado |
-|--------------|-----------|
-| Tablas en `bd_hotel_system_pms` | 21 (coincide con el diccionario de datos) |
-| Trigger `tg_actualizar_stock` | Presente (`SHOW TRIGGERS`) |
-| Conteos | cliente 18, empleado 14, habitacion 15, salon 12, reserva 18, factura 4 |
-| Codificacion de tablas y BD | utf8mb4 |
+| Comprobacion                    | Resultado                                                               |
+| ------------------------------- | ----------------------------------------------------------------------- |
+| Tablas en `bd_hotel_system_pms` | 21 (coincide con el diccionario de datos)                               |
+| Trigger `tg_actualizar_stock`   | Presente (`SHOW TRIGGERS`)                                              |
+| Conteos                         | cliente 18, empleado 14, habitacion 15, salon 12, reserva 18, factura 4 |
+| Codificacion de tablas y BD     | utf8mb4                                                                 |
 
 Nota: una primera consulta a `information_schema.triggers` parecio devolver vacio; fue un error del script de verificacion (mapeo de columnas en minusculas: mysql2 devuelve `Trigger`, no `trigger`). `SHOW TRIGGERS` confirmo que el trigger siempre estuvo creado. Por que se menciona: el runner reportaba 29/29, asi que la ausencia era imposible; la segunda medicion lo confirmo.
 
@@ -116,23 +120,23 @@ Fix en `sql-runner.js`: lectura en `utf8` + conexion `utf8mb4`. Tras reconstruir
 
 `node server.js` con `DB_PORT=3307`:
 
-| Prueba | Resultado |
-|--------|-----------|
-| `GET /` | 200, `RoyalStaySystem`, `api: /api` |
-| `GET /api/clientes` (+ los otros 13 modulos) | 200, `success: true` en los 14 |
-| `GET /api` | 404 (comportamiento documentado en `docs/api/documentacion-api.md`) |
-| `POST /api/reservas` | 201 |
-| `DELETE /api/reservas/1` | 200, `Eliminado` |
+| Prueba                                       | Resultado                                                           |
+| -------------------------------------------- | ------------------------------------------------------------------- |
+| `GET /`                                      | 200, `RoyalStaySystem`, `api: /api`                                 |
+| `GET /api/clientes` (+ los otros 13 modulos) | 200, `success: true` en los 14                                      |
+| `GET /api`                                   | 404 (comportamiento documentado en `docs/api/documentacion-api.md`) |
+| `POST /api/reservas`                         | 201                                                                 |
+| `DELETE /api/reservas/1`                     | 200, `Eliminado`                                                    |
 
 ### Fase 8 - Trigger en vivo con datos reales
 
 Movimientos sobre `inventario.id_producto = 1`:
 
-| Operacion | Stock |
-|-----------|-------|
-| Inicial | 177 |
-| `Entrada` +10 | 187 |
-| `Salida` -4 | 183 |
+| Operacion     | Stock |
+| ------------- | ----- |
+| Inicial       | 177   |
+| `Entrada` +10 | 187   |
+| `Salida` -4   | 183   |
 
 El trigger `tg_actualizar_stock` funciona: el stock se ajusta automaticamente en ambos sentidos. Por que importa: valida de punta a punta el modelo de datos del proyecto, no solo el codigo nuevo.
 
@@ -204,3 +208,10 @@ Esta actualizacion modifica solo documentacion. No cambia rutas de la API, model
 ### Verificación
 
 No se pudieron ejecutar las pruebas automatizadas ni el servidor en este entorno: la instrucción local exige prefijar los comandos de shell con `rtk`, pero el ejecutable `rtk` no está disponible. Los cambios sí fueron revisados mediante lectura de los archivos; la ejecución de migraciones requiere una instancia MySQL y credenciales configuradas.
+
+## 2026-12-16 - Revisión de documentación, estructura y calidad
+
+- Se alinearon los requisitos de Node.js, los comandos Docker, la ruta de estado de auditoría y las rutas de facturación con los archivos activos del repositorio.
+- Se retiraron las páginas heredadas de login y clientes que exponían un flujo de demostración desconectado del panel actual.
+- Se marcaron explícitamente como históricas las entradas de octubre, que describen el estado anterior a la implementación de modelos SQL.
+- Verificación local: lint, formato Prettier, build y las 15 pruebas pasan. No fue posible comprobar `npm audit` ni consultar los resultados vivos de Actions porque este entorno no pudo resolver los dominios de npm/GitHub.

@@ -2,7 +2,7 @@
 
 ## Requisitos
 
-- Node.js 18 o superior y npm 9 o superior.
+- Node.js 24 y npm (la versión incluida con Node.js 24).
 - MySQL 8.0 con permiso para crear tablas y triggers.
 - Docker Compose opcional.
 

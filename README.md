@@ -271,15 +271,12 @@ RoyalStaySystem/
 ├── frontend/
 │   ├── .gitignore                   Exclusiones locales del frontend
 │   ├── public/
-│   │   ├── index.html               Shell del panel
-│   │   ├── login.html               Vista de acceso heredada
-│   │   └── clientes.html            Vista de clientes heredada
+│   │   └── index.html               Shell del panel y formulario de acceso
 │   ├── src/
 │   │   ├── css/styles.css
 │   │   └── js/
 │   │       ├── api.js               Cliente HTTP/API y sesión
-│   │       ├── app.js               Vistas, formularios y navegación
-│   │       └── clientes.js          Lógica de la vista heredada
+│   │       └── app.js               Vistas, formularios y navegación
 │   └── README.md
 ├── .gitignore                       Archivos y secretos locales excluidos
 ├── docker-compose.yml               Aplicación y MySQL para desarrollo

@@ -15,22 +15,22 @@ Guia de uso del sistema RoyalStaySystem orientada a los roles que operan en un h
 
 El acceso se realiza mediante un usuario y contrasena asignados por la administracion. Las credenciales se asocian a un empleado y su cargo determina los permisos disponibles.
 
-Los datos semilla incluyen usuarios de ejemplo para gerencia, recepcion y contabilidad, cuyos accesos deben cambiarse antes de utilizar el sistema en produccion.
+El seed puede conservar registros de usuarios antiguos con hashes de marcador; no sirven para iniciar sesión. Para el primer acceso, el administrador debe crear una cuenta con `npm run db:create-admin` según la [guía de instalación](guia-instalacion.md#crear-el-primer-administrador) y asignar los permisos requeridos.
 
 ---
 
 ## Roles del Sistema
 
-| Rol | Area | Funciones principales |
-|-----|------|-----------------------|
-| Gerente | Administracion | Consulta de reportes, configuracion y supervision general |
-| Recepcionista | Recepcion | Registro de clientes, reservas, check-in y check-out |
-| Contador | Finanzas | Facturacion y conciliacion de pagos |
-| Camarera | Limpieza | Apoyo a mantenimiento y gestion de habitaciones |
-| Mantenimiento | Operaciones | Atencion de solicitudes de mantenimiento |
-| Botones | Recepcion | Apoyo a huespedes y traslados |
-| Conductor | Transporte | Servicios de transporte |
-| Seguridad | Operaciones | Control y seguridad de instalaciones |
+| Rol           | Area           | Funciones principales                                     |
+| ------------- | -------------- | --------------------------------------------------------- |
+| Gerente       | Administracion | Consulta de reportes, configuracion y supervision general |
+| Recepcionista | Recepcion      | Registro de clientes, reservas, check-in y check-out      |
+| Contador      | Finanzas       | Facturacion y conciliacion de pagos                       |
+| Camarera      | Limpieza       | Apoyo a mantenimiento y gestion de habitaciones           |
+| Mantenimiento | Operaciones    | Atencion de solicitudes de mantenimiento                  |
+| Botones       | Recepcion      | Apoyo a huespedes y traslados                             |
+| Conductor     | Transporte     | Servicios de transporte                                   |
+| Seguridad     | Operaciones    | Control y seguridad de instalaciones                      |
 
 ---
 
@@ -72,13 +72,13 @@ Los datos semilla incluyen usuarios de ejemplo para gerencia, recepcion y contab
 
 ## Elementos Comunes
 
-| Concepto | Descripcion |
-|----------|-------------|
-| Estados de reserva | Pendiente, Confirmada, En proceso, Cancelada, Terminada |
-| Estados de habitacion y salon | Disponible, Ocupada/ocupado, En mantenimiento |
-| Estados de estadia | Activa, Finalizada, Cancelada |
-| Metodos de pago | Efectivo, Tarjeta de credito, Tarjeta de debito, Transferencia |
-| Cias de mantenimiento | Limpieza, Comodidad, Suministros, Conectividad, Instalaciones, Electricidad, Plomeria, Carpinteria, Pintura, Jardineria |
+| Concepto                      | Descripcion                                                                                                             |
+| ----------------------------- | ----------------------------------------------------------------------------------------------------------------------- |
+| Estados de reserva            | Pendiente, Confirmada, En proceso, Cancelada, Terminada                                                                 |
+| Estados de habitacion y salon | Disponible, Ocupada/ocupado, En mantenimiento                                                                           |
+| Estados de estadia            | Activa, Finalizada, Cancelada                                                                                           |
+| Metodos de pago               | Efectivo, Tarjeta de credito, Tarjeta de debito, Transferencia                                                          |
+| Cias de mantenimiento         | Limpieza, Comodidad, Suministros, Conectividad, Instalaciones, Electricidad, Plomeria, Carpinteria, Pintura, Jardineria |
 
 ---
 

@@ -18,26 +18,27 @@ API REST Node.js + Express que persiste la operación en MySQL (`bd_hotel_system
 
 ## Rutas
 
-| Método | Ruta | Función |
-|---|---|---|
-| GET | `/health` | Estado de API, sin acceso a datos personales |
-| GET | `/dashboard` | Indicadores de operación para usuarios autenticados; ingresos solo si tienen permiso de facturación |
-| GET | `/catalogos` | Tipos de documento, cargos, categorías y tipos de mantenimiento |
-| GET/POST | `/clientes` | Listar y crear clientes |
-| GET/PUT/DELETE | `/clientes/:id` | Consultar, actualizar y eliminar clientes |
-| GET/POST/PUT/DELETE | `/personal`, `/habitaciones`, `/salones`, `/servicios`, `/inventario`, `/mantenimiento`, `/seguridad`, `/configuracion` | CRUD según permisos y campos del esquema |
-| GET/POST/PUT/DELETE | `/reservas` | Consultar y crear reservas; las fechas, habitación y disponibilidad se validan en transacción |
-| GET | `/reservas/disponibilidad?entrada=...&salida=...` | Habitaciones sin conflicto para el intervalo |
-| POST | `/reservas/:id/checkin` | Abrir estadía y cambiar estados de reserva/habitación en transacción |
-| POST | `/reservas/:id/checkout` | Finalizar estadía y liberar habitaciones en transacción |
-| POST | `/reservas/:id/cancel` | Cancelar reserva pendiente o confirmada |
-| POST | `/reservas/:id/consumos` | Registrar servicio o producto durante una estadía; el producto genera movimiento de salida |
-| POST | `/inventario/movimientos` | Registrar entrada/salida; MySQL actualiza stock mediante trigger |
-| GET | `/inventario/movimientos` | Historial paginado de movimientos |
-| GET/POST/GET | `/facturacion`, `/facturacion/:id` | Consultar facturas y emitir una factura para reserva finalizada |
-| GET | `/reportes`, `/reportes/:id` | Reportes agregados de solo lectura |
-| GET | `/auditoria`, `/auditoria/:id` | Eventos de auditoría paginados |
-| GET/PUT | `/configuracion`, `/configuracion/:clave` | Consultar y actualizar configuración, incluida `impuesto_porcentaje` |
+| Método              | Ruta                                                                                                                    | Función                                                                                             |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| GET                 | `/health`                                                                                                               | Estado de API, sin acceso a datos personales                                                        |
+| GET                 | `/dashboard`                                                                                                            | Indicadores de operación para usuarios autenticados; ingresos solo si tienen permiso de facturación |
+| GET                 | `/catalogos`                                                                                                            | Tipos de documento, cargos, categorías y tipos de mantenimiento                                     |
+| GET/POST            | `/clientes`                                                                                                             | Listar y crear clientes                                                                             |
+| GET/PUT/DELETE      | `/clientes/:id`                                                                                                         | Consultar, actualizar y eliminar clientes                                                           |
+| GET/POST/PUT/DELETE | `/personal`, `/habitaciones`, `/salones`, `/servicios`, `/inventario`, `/mantenimiento`, `/seguridad`, `/configuracion` | CRUD según permisos y campos del esquema                                                            |
+| GET/POST/PUT/DELETE | `/reservas`                                                                                                             | Consultar y crear reservas; las fechas, habitación y disponibilidad se validan en transacción       |
+| GET                 | `/reservas/disponibilidad?entrada=...&salida=...`                                                                       | Habitaciones sin conflicto para el intervalo                                                        |
+| POST                | `/reservas/:id/checkin`                                                                                                 | Abrir estadía y cambiar estados de reserva/habitación en transacción                                |
+| POST                | `/reservas/:id/checkout`                                                                                                | Finalizar estadía y liberar habitaciones en transacción                                             |
+| POST                | `/reservas/:id/cancel`                                                                                                  | Cancelar reserva pendiente o confirmada                                                             |
+| POST                | `/reservas/:id/consumos`                                                                                                | Registrar servicio o producto durante una estadía; el producto genera movimiento de salida          |
+| POST                | `/inventario/movimientos`                                                                                               | Registrar entrada/salida; MySQL actualiza stock mediante trigger                                    |
+| GET                 | `/inventario/movimientos`                                                                                               | Historial paginado de movimientos                                                                   |
+| GET/POST            | `/facturacion`                                                                                                          | Consultar facturas y emitir una factura para reserva finalizada                                     |
+| GET                 | `/facturacion/:id`                                                                                                      | Consultar una factura                                                                               |
+| GET                 | `/reportes`, `/reportes/:id`                                                                                            | Reportes agregados de solo lectura                                                                  |
+| GET                 | `/auditoria`, `/auditoria/:id`                                                                                          | Eventos de auditoría paginados                                                                      |
+| GET/PUT             | `/configuracion`, `/configuracion/:clave`                                                                               | Consultar y actualizar configuración, incluida `impuesto_porcentaje`                                |
 
 Las rutas CRUD no sustituyen los flujos de negocio: las reservas se cancelan con `/cancel`, se finalizan con check-out y las facturas emitidas son inmutables.
 
@@ -54,7 +55,7 @@ Las migraciones crean roles y permisos explícitos y relacionan cargos existente
 
 ## Auditoría
 
-Se registran lecturas y escrituras de negocio, intentos de autenticación, ruta, código HTTP, usuario, campos/cambios y `X-Request-Id`. La escritura se encola en memoria y persiste asíncronamente en `auditoria_evento`. `GET /audit-status` (solo auditoría) expone pendientes y eventos descartados. Un cierre abrupto o una cola llena puede perder eventos que aún no alcanzaron MySQL; no se considera una bitácora durable estricta.
+Se registran lecturas y escrituras de negocio, intentos de autenticación, ruta, código HTTP, usuario, campos/cambios y `X-Request-Id`. La escritura se encola en memoria y persiste asíncronamente en `auditoria_evento`. `GET /api/audit-status` (solo auditoría) expone pendientes y eventos descartados. Un cierre abrupto o una cola llena puede perder eventos que aún no alcanzaron MySQL; no se considera una bitácora durable estricta.
 
 ## Primer administrador
 

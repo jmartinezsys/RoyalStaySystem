@@ -136,6 +136,11 @@ jobs:
         env:
           MYSQL_ALLOW_EMPTY_PASSWORD: 'yes'
           MYSQL_DATABASE: bd_hotel_system_pms
+        options: >-
+          --health-cmd="mysqladmin ping --silent"
+          --health-interval=10s
+          --health-timeout=5s
+          --health-retries=10
         ports:
           - 3306:3306
     defaults:
@@ -241,7 +246,7 @@ jobs:
         run: npm audit --omit=dev --audit-level=moderate
 
       - name: Run secret scanning
-        uses: trufflesecurity/trufflehog@main
+        uses: trufflesecurity/trufflehog@v3.100.1
         with:
           path: backend
 
