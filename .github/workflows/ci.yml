@@ -268,7 +268,7 @@ jobs:
       - name: Run secret scanning
         uses: trufflesecurity/trufflehog@v3.100.1
         with:
-          path: backend
+          path: .
 
   build:
     name: Build & Deploy Ready
