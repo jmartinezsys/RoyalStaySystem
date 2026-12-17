@@ -44,6 +44,11 @@ function connectionOptions(withDatabase = true) {
   };
 }
 
+function isDatabaseBootstrapStatement(sql) {
+  const statement = sql.replace(/^(?:\s|--[^\n]*(?:\n|$)|#[^\n]*(?:\n|$)|\/\*[\s\S]*?\*\/)+/, '');
+  return /^\s*(?:create\s+database|use\s+)/i.test(statement);
+}
+
 async function migrate({ fresh = false } = {}) {
   const db = databaseName();
   const server = await mysql.createConnection(connectionOptions(false));
@@ -69,7 +74,7 @@ async function migrate({ fresh = false } = {}) {
     if (tables.length === 0) {
       const baseline = path.resolve(__dirname, '../../database/scripts/database.sql');
       const statements = splitStatements(fs.readFileSync(baseline, 'utf8')).filter(
-        (sql) => !/^\s*(create\s+database|use\s+)/i.test(sql),
+        (sql) => !isDatabaseBootstrapStatement(sql),
       );
       for (const sql of statements) await connection.query(sql);
       console.log(`Esquema inicial aplicado (${statements.length} sentencias)`);
